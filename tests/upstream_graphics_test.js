@@ -78,7 +78,22 @@ assert(!card._el("hcIdosPanel").innerHTML.includes("NaN"));
 states["sensor.idos"].state = "150";
 assert(card._renderIDosPanel().includes("100%"));
 assert(card._svgWasher("washer").includes('class="laundry"'));
-assert(card._svgDishwasher("dishwasher").includes('class="hc-door-visual"'));
+assert(card._svgDishwasher("dishwasher").includes('class="hc-door-visual hc-dishwasher-door"'));
+states["binary_sensor.door"].state = "locked";
+assert.strictEqual(card._getDoorState(), "closed");
+card._config.appliance_style = "siemens_steel";
+assert(card._svgWasher("washer").includes("appliance-siemens_steel"));
+assert(card._svgDishwasher("dishwasher").includes("appliance-siemens_steel"));
+card._config.appliance_style = "classic";
+assert(!card._svgWasher("washer").includes("appliance-siemens_steel"));
+
+card._config.home_connect.washer.pause_entity = "button.pause";
+card._config.home_connect.washer.stop_entity = "button.stop";
+states["button.pause"] = { state: "unknown" };
+states["button.stop"] = { state: "unavailable" };
+card._updateHomeConnect();
+assert(!card._el("hcPauseBtn").classList.contains("hidden"));
+assert(card._el("hcStopBtn").classList.contains("hidden"));
 
 for (const lang of ["nl", "pt", "el"]) {
     card._config.language = lang;
@@ -107,5 +122,48 @@ card._hass.states["sensor.cycle"].state = "off";
 assert.strictEqual(card._applianceState(), "standby");
 card._hass.states["sensor.power"].state = "0";
 assert.strictEqual(card._applianceState(), "off");
+
+for (const type of ["washer", "dryer", "dishwasher", "oven", "microwave"]) {
+    card.setConfig({
+        appliance_type: type,
+        appliance_style: "siemens_3d",
+        status_entity: "sensor.cycle",
+        door_entity: "binary_sensor.door",
+    });
+    card._hass = { states: {
+        "sensor.cycle": { state: "off" },
+        "binary_sensor.door": { state: "on" },
+    } };
+    const markup = card._machineSvg();
+    assert(markup.includes("appliance-siemens_3d"), `${type} has the perspective style`);
+    assert(markup.includes("hc-door-visual"), `${type} has an open-door illustration`);
+    card._el("hero").innerHTML = "existing animated SVG";
+    card._updateStandard();
+    assert(card._el("wrap").classList.contains("door-open"), `${type} opens in standard mode`);
+    card._hass.states["binary_sensor.door"].state = "unavailable";
+    card._updateStandard();
+    assert(!card._el("wrap").classList.contains("door-open"), `${type} hides an unknown door`);
+    assert.strictEqual(card._el("hero").innerHTML, "existing animated SVG");
+
+    card.setConfig({
+        mode: "home_connect",
+        appliance_type: type,
+        appliance_style: "siemens_3d",
+        home_connect: { [type]: {
+            operation_state_entity: "sensor.cycle",
+            door_entity: "binary_sensor.door",
+        } },
+    });
+    card._hass.states["sensor.cycle"].state = "Ready";
+    card._hass.states["binary_sensor.door"].state = "open";
+    card._updateHomeConnect();
+    assert(card._el("wrap").classList.contains("door-open"), `${type} opens in Home Connect mode`);
+    card._hass.states["binary_sensor.door"].state = "locked";
+    card._updateHomeConnect();
+    assert(!card._el("wrap").classList.contains("door-open"), `${type} closes when locked`);
+
+    card.setConfig({ appliance_type: type, status_entity: "sensor.cycle" });
+    assert(!card._machineSvg().includes("hc-door-visual"), `${type} keeps the classic standard illustration`);
+}
 
 console.log("Upstream integration and Home Connect graphics tests passed.");

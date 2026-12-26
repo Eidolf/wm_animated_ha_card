@@ -167,7 +167,7 @@ function runTests() {
         card._updateHomeConnect();
         assert.strictEqual(optionsBtn.classList.contains("hidden"), false, "Options button should NOT have hidden class when options are configured");
 
-        // Case 2: HC mode with NO option entities configured -> button hidden
+        // Case 2: HC mode with no option entities still exposes integration reload.
         card.setConfig({
             mode: "home_connect",
             appliance_type: "washer",
@@ -178,7 +178,7 @@ function runTests() {
             }
         });
         card._updateHomeConnect();
-        assert.strictEqual(optionsBtn.classList.contains("hidden"), true, "Options button should have hidden class when no options are configured");
+        assert.strictEqual(optionsBtn.classList.contains("hidden"), false, "Options button remains available for integration reload");
 
         console.log("  ✔ Options button visibility conditionally toggled based on available entities");
     }

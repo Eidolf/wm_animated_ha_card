@@ -15,6 +15,7 @@ appliance_type: dishwasher
 name: Dishwasher
 language: auto
 theme: auto
+appliance_style: classic   # classic | siemens_white | siemens_steel
 
 home_connect:
   dishwasher:
@@ -23,8 +24,8 @@ home_connect:
       # Values: Inactive | Ready | DelayedStart | Run | Pause
       #         ActionRequired | Finished | Error | Aborting
 
-    active_program_entity: sensor.dishwasher_active_program
-    selected_program_entity: sensor.dishwasher_selected_program
+    active_program_entity: select.dishwasher_active_program
+    selected_program_entity: select.dishwasher_selected_program
     progress_entity: sensor.dishwasher_program_progress
     remaining_time_entity: sensor.dishwasher_remaining_program_time
     end_time_entity: sensor.dishwasher_program_finish_time
@@ -33,14 +34,14 @@ home_connect:
     connectivity_entity: binary_sensor.dishwasher_connectivity
 
     # ── Door ──────────────────────────────────────────────────────
-    # Animates the dishwasher door fold-down
-    door_entity: binary_sensor.dishwasher_door
+    # Shows a partially open door when the sensor reports "open"
+    door_entity: sensor.dishwasher_door
 
     # ── Controls ──────────────────────────────────────────────────
     power_entity: switch.dishwasher_power
     remote_start_entity: binary_sensor.dishwasher_remote_start
     remote_control_entity: binary_sensor.dishwasher_remote_control
-    program_selector_entity: select.dishwasher_active_program
+    program_selector_entity: select.dishwasher_selected_program
 
     # Optional: restrict programs shown in the selector dialog
     # available_programs:
@@ -53,8 +54,8 @@ home_connect:
     #   - NightWash
     #   - MachineCare
 
-    start_entity: switch.dishwasher_start_program
-    pause_entity: switch.dishwasher_pause_program
+    # Resume/stop entities are available only on supported appliances.
+    resume_entity: button.dishwasher_resume_program
     stop_entity: button.dishwasher_stop_program
 
     # ── Dishwasher-specific feature options ───────────────────────

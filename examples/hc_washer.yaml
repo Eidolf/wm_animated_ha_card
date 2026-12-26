@@ -18,6 +18,7 @@ appliance_type: washer
 name: Washing machine      # optional, defaults to locale string
 language: auto             # auto | en | de | ru | fr
 theme: auto                # auto | light | dark | ha
+appliance_style: classic   # classic | siemens_white | siemens_steel
 
 home_connect:
   washer:
@@ -28,10 +29,10 @@ home_connect:
       #         ActionRequired | Finished | Error | Aborting
 
     # Active program (what is currently running)
-    active_program_entity: sensor.washer_active_program
+    active_program_entity: select.washer_active_program
 
     # Selected program (chosen but not yet started)
-    selected_program_entity: sensor.washer_selected_program
+    selected_program_entity: select.washer_selected_program
 
     # Progress 0-100 %
     progress_entity: sensor.washer_program_progress
@@ -47,8 +48,8 @@ home_connect:
     connectivity_entity: binary_sensor.washer_connectivity
 
     # ── Door ──────────────────────────────────────────────────────
-    # Animates the drum door open/closed
-    door_entity: binary_sensor.washer_door
+    # Shows a partially open door when the sensor reports "open"
+    door_entity: sensor.washer_door
 
     # ── Controls ──────────────────────────────────────────────────
     # Power on/off switch; shown as header button
@@ -61,7 +62,7 @@ home_connect:
     remote_control_entity: binary_sensor.washer_remote_control
 
     # Program selector (select entity with program list as options)
-    program_selector_entity: select.washer_active_program
+    program_selector_entity: select.washer_selected_program
 
     # Optional: restrict programs shown in the selector dialog
     # If omitted, all options from the select entity are shown
@@ -75,9 +76,9 @@ home_connect:
     #   - Eco50
     #   - NightWash
 
-    # Start / pause / stop controls
-    start_entity: switch.washer_start_program
-    pause_entity: switch.washer_pause_program
+    # Optional controls; entity availability depends on the appliance.
+    pause_entity: button.washer_pause_program
+    resume_entity: button.washer_resume_program
     stop_entity: button.washer_stop_program
 
     # ── Washing options ───────────────────────────────────────────

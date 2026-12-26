@@ -101,6 +101,7 @@ type: custom:washing-machine-card
 appliance_type: washer                             # washer | dryer | dishwasher | oven | microwave
 name: Washing machine
 status_entity: binary_sensor.washing_in_progress   # REQUIRED
+door_entity: binary_sensor.washing_machine_door    # optional, for the 3D door illustration
 plug_entity: switch.washing_machine_plug           # plug button, tap = toggle
 notify_entity: automation.washing_finished         # notification button, tap = toggle
 image_tap_action:                                  # tap on the illustration (optional)
@@ -122,11 +123,13 @@ confirm_plug_off: true                             # displays a confirmation pop
 currency: "€"
 language: en                                       # auto / en / ru / de / fr / nl / pt / el (auto = follow Home Assistant)
 theme: auto                                        # auto / light / dark / ha
+appliance_style: classic                           # classic / siemens_white / siemens_steel / siemens_3d
 ```
 
 | Option | Required | Default | Description |
 |---|---|---|---|
 | `status_entity` | **yes** | — | Entity whose state marks a running cycle. A template `binary_sensor` on the plug's power/current works great; textual states (`washing`, `spin`, …) are matched via `running_states`. |
+| `door_entity` | no | — | Door sensor for the `siemens_3d` illustration in standard mode. Accepts `open`/`closed`/`locked` or `on`/`off`. |
 | `appliance_type` | no | `washer` | Visual + labels: `washer`, `dryer` (alias `tumbler`), `dishwasher`, `oven` or `microwave`. |
 | `name` | no | localized | Card title (defaults depend on `appliance_type`). |
 | `plug_entity` | no | — | Smart plug switch; shown as a header button, tap toggles it. |
@@ -149,6 +152,7 @@ theme: auto                                        # auto / light / dark / ha
 | `confirm_plug_off` | no | true | Displays a confirmation popup before turning off the `plug_entity`. |
 | `language` | no | `auto` | `auto`, `en`, `ru`, `de`, `fr`, `nl`, `pt` or `el`. |
 | `theme` | no | `auto` | `auto`, `light` and `dark` use the card's own styling. `ha` adopts your Home Assistant theme colors instead. |
+| `appliance_style` | no | `classic` | Illustration style: `classic`, `siemens_white`, `siemens_steel` (washer and dishwasher), or `siemens_3d` (all five appliances). Independent of the card `theme`. |
 
 ## 🧺 Appliance types
 
@@ -186,15 +190,18 @@ appliance_type: washer
 home_connect:
   washer:
     operation_state_entity: sensor.washer_operation_state
-    active_program_entity: sensor.washer_active_program
+    active_program_entity: select.washer_active_program
     progress_entity: sensor.washer_program_progress
     remaining_time_entity: sensor.washer_remaining_program_time
     connectivity_entity: binary_sensor.washer_connectivity
-    door_entity: binary_sensor.washer_door
+    door_entity: sensor.washer_door
     power_entity: switch.washer_power
     remote_start_entity: binary_sensor.washer_remote_start
     remote_control_entity: binary_sensor.washer_remote_control
-    program_selector_entity: select.washer_active_program
+    program_selector_entity: select.washer_selected_program
+    pause_entity: button.washer_pause_program
+    resume_entity: button.washer_resume_program
+    stop_entity: button.washer_stop_program
     temperature_entity: select.washer_temperature
     spin_speed_entity: select.washer_spin_speed
     child_lock_entity: switch.washer_child_lock
@@ -209,14 +216,15 @@ appliance_type: dishwasher
 home_connect:
   dishwasher:
     operation_state_entity: sensor.dishwasher_operation_state
-    active_program_entity: sensor.dishwasher_active_program
+    active_program_entity: select.dishwasher_active_program
     progress_entity: sensor.dishwasher_program_progress
     connectivity_entity: binary_sensor.dishwasher_connectivity
-    door_entity: binary_sensor.dishwasher_door
+    door_entity: sensor.dishwasher_door
     power_entity: switch.dishwasher_power
     remote_start_entity: binary_sensor.dishwasher_remote_start
     remote_control_entity: binary_sensor.dishwasher_remote_control
-    program_selector_entity: select.dishwasher_active_program
+    program_selector_entity: select.dishwasher_selected_program
+    stop_entity: button.dishwasher_stop_program
     hygiene_plus_entity: switch.dishwasher_hygiene_plus
     intensive_zone_entity: switch.dishwasher_intensive_zone
     variospeed_plus_entity: switch.dishwasher_variospeed_plus
@@ -235,13 +243,14 @@ home_connect:
 | `remaining_time_entity` | `sensor` | Time remaining (ISO 8601 or seconds) |
 | `end_time_entity` | `sensor` | Estimated finish datetime |
 | `connectivity_entity` | `binary_sensor` | Online/offline indicator in header |
-| `door_entity` | `binary_sensor` | Shows the door and drum interior when open |
+| `door_entity` | `sensor` or `binary_sensor` | Shows the door and drum interior when open; accepts `open`, `closed`, `locked`, `on` and `off` |
 | `power_entity` | `switch` | Appliance on/off; header button |
 | `remote_start_entity` | `binary_sensor` | Remote start permission |
 | `remote_control_entity` | `binary_sensor` | Remote control permission |
 | `program_selector_entity` | `select` | Opens program selector dialog |
 | `start_entity` | `switch` | Start program |
-| `pause_entity` | `switch` | Pause program |
+| `pause_entity` | `button` or `switch` | Pause program, if supported |
+| `resume_entity` | `button` or `switch` | Resume a paused program, if supported |
 | `stop_entity` | `button` | Stop/abort program |
 | `temperature_entity` | `select` | Washing temperature option |
 | `spin_speed_entity` | `select` | Spin speed option |
@@ -264,13 +273,14 @@ home_connect:
 | `remaining_time_entity` | `sensor` | Time remaining |
 | `end_time_entity` | `sensor` | Estimated finish datetime |
 | `connectivity_entity` | `binary_sensor` | Online/offline indicator |
-| `door_entity` | `binary_sensor` | Shows the open door and interior |
+| `door_entity` | `sensor` or `binary_sensor` | Shows the open door and interior |
 | `power_entity` | `switch` | Appliance on/off |
 | `remote_start_entity` | `binary_sensor` | Remote start permission |
 | `remote_control_entity` | `binary_sensor` | Remote control permission |
 | `program_selector_entity` | `select` | Opens program selector dialog |
 | `start_entity` | `switch` | Start program |
-| `pause_entity` | `switch` | Pause program |
+| `pause_entity` | `button` or `switch` | Pause program, if supported |
+| `resume_entity` | `button` or `switch` | Resume a paused program, if supported |
 | `stop_entity` | `button` | Stop/abort program |
 | `child_lock_entity` | `switch` | Child lock toggle |
 | `hygiene_plus_entity` | `switch` | HygienePlus feature chip + toggle |
@@ -290,7 +300,15 @@ home_connect:
 | **Status panel** | State text, active program name, progress bar, feature chips |
 | **Dialog** | Program selector grid or Options sheet (temperature, spin, feature toggles) |
 
-Door and i-Dos changes update independently of the running illustration, so they do not restart its animation. Unavailable door states are not shown as closed, and unavailable i-Dos levels are shown as `—`. Home Connect-specific labels fall back to English in Dutch, Portuguese and Greek.
+The program dialog remains open after selection; its Start button starts the chosen program through `active_program_entity` (a `select`) or a configured `start_entity`. Configure `program_selector_entity` with the **selected** program select, not the active program select: selecting the latter starts the appliance immediately. Pause, resume and stop controls appear only when their entities are available; stopping requires confirmation and aborts the program.
+
+Long program names wrap in the status display and program list. Home Connect identifiers are split at underscores and CamelCase boundaries.
+
+The options dialog contains **Reload Home Connect**. It reloads the integration entry associated with the configured appliance, requires Home Assistant administrator permissions and can temporarily make all appliances on that integration unavailable. Reloading does not guarantee that the cloud will immediately report a changed remote-start state.
+
+Door and i-Dos changes update independently of the running illustration, so they do not restart its animation. When the door is open and the appliance is not running, the door partly covers the illustration. Unavailable door states are not shown as closed, and unavailable i-Dos levels are shown as `—`. Home Connect-specific labels fall back to English in Dutch, Portuguese and Greek.
+
+Select `appliance_style: siemens_3d` for the perspective illustrations. In standard mode, configure the optional top-level `door_entity`; in Home Connect mode, use the device's discovered door sensor or `home_connect.<appliance_type>.door_entity`. Doors are hidden while the appliance is running. The 3D style is a simplified SVG interpretation, not a photorealistic image.
 
 ### Migration — standard → home_connect
 

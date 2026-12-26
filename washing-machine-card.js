@@ -50,8 +50,14 @@ class WashingMachineCard extends HTMLElement {
             confirm_power_off: "Turn off appliance? This will stop the current program.",
             remote_control_required: "Remote control must be enabled on the appliance.\nPlease enable remote control using the appliance controls.",
             program_selection_failed: "Failed to select program. Check that remote control is enabled.",
+            program_selector_is_active: "Use the selected-program entity for selection; the active-program entity starts a program immediately.",
             service_call_failed: "Action failed. Please try again.",
             select_program: "Select Program",
+            start_program: "Start program", pause_program: "Pause", resume_program: "Resume",
+            stop_program: "Stop program", confirm_stop_program: "Stop the current program? It cannot be resumed.",
+            reload_home_connect: "Reload Home Connect", reload_in_progress: "Reloading…",
+            confirm_reload_home_connect: "Reload the Home Connect integration? All its appliances may temporarily become unavailable.",
+            reload_unavailable: "Could not identify the Home Connect integration for this appliance.",
             close: "Close",
             tip_program_btn: "Select Program",
             tip_power_btn: "Power",
@@ -151,8 +157,14 @@ class WashingMachineCard extends HTMLElement {
             confirm_power_off: "Выключить прибор? Текущая программа будет остановлена.",
             remote_control_required: "На приборе должно быть включено дистанционное управление.\nВключите его с помощью элементов управления прибора.",
             program_selection_failed: "Не удалось выбрать программу. Проверьте, включено ли дистанционное управление.",
+            program_selector_is_active: "Для выбора используйте сущность выбранной программы: сущность активной программы запускает её сразу.",
             service_call_failed: "Действие не выполнено. Попробуйте ещё раз.",
             select_program: "Выбрать программу",
+            start_program: "Запустить программу", pause_program: "Пауза", resume_program: "Продолжить",
+            stop_program: "Остановить программу", confirm_stop_program: "Остановить текущую программу? Продолжить её будет невозможно.",
+            reload_home_connect: "Перезагрузить Home Connect", reload_in_progress: "Перезагрузка…",
+            confirm_reload_home_connect: "Перезагрузить интеграцию Home Connect? Все её устройства могут временно стать недоступными.",
+            reload_unavailable: "Не удалось определить интеграцию Home Connect для этого устройства.",
             close: "Закрыть",
             tip_program_btn: "Выбрать программу",
             tip_power_btn: "Питание",
@@ -249,8 +261,14 @@ class WashingMachineCard extends HTMLElement {
             confirm_power_off: "Gerät ausschalten? Das aktuelle Programm wird gestoppt.",
             remote_control_required: "Die Fernsteuerung muss am Gerät aktiviert sein.\nBitte aktivieren Sie die Fernsteuerung über die Gerätebedienung.",
             program_selection_failed: "Programm konnte nicht gewählt werden. Prüfen Sie, ob die Fernsteuerung aktiv ist.",
+            program_selector_is_active: "Für die Auswahl die Entität „Ausgewähltes Programm“ verwenden; „Aktives Programm“ startet sofort.",
             service_call_failed: "Aktion fehlgeschlagen. Bitte erneut versuchen.",
             select_program: "Programm wählen",
+            start_program: "Programm starten", pause_program: "Pause", resume_program: "Fortsetzen",
+            stop_program: "Programm stoppen", confirm_stop_program: "Laufendes Programm stoppen? Es kann danach nicht fortgesetzt werden.",
+            reload_home_connect: "Home Connect neu laden", reload_in_progress: "Wird neu geladen…",
+            confirm_reload_home_connect: "Home-Connect-Integration neu laden? Alle zugehörigen Geräte können vorübergehend nicht verfügbar sein.",
+            reload_unavailable: "Die Home-Connect-Integration dieses Geräts konnte nicht ermittelt werden.",
             close: "Schließen",
             tip_program_btn: "Programm wählen",
             tip_power_btn: "Ein/Aus",
@@ -348,8 +366,14 @@ class WashingMachineCard extends HTMLElement {
             confirm_power_off: "Éteindre l'appareil ? Le programme en cours sera arrêté.",
             remote_control_required: "La commande à distance doit être activée sur l'appareil.\nVeuillez l'activer via les commandes de l'appareil.",
             program_selection_failed: "Impossible de sélectionner le programme. Vérifiez que la commande à distance est activée.",
+            program_selector_is_active: "Utilisez l'entité du programme sélectionné : l'entité du programme actif démarre immédiatement.",
             service_call_failed: "Action échouée. Veuillez réessayer.",
             select_program: "Choisir un programme",
+            start_program: "Démarrer le programme", pause_program: "Pause", resume_program: "Reprendre",
+            stop_program: "Arrêter le programme", confirm_stop_program: "Arrêter le programme en cours ? Il ne pourra pas être repris.",
+            reload_home_connect: "Recharger Home Connect", reload_in_progress: "Rechargement…",
+            confirm_reload_home_connect: "Recharger l'intégration Home Connect ? Tous ses appareils peuvent devenir temporairement indisponibles.",
+            reload_unavailable: "Impossible d'identifier l'intégration Home Connect de cet appareil.",
             close: "Fermer",
             tip_program_btn: "Choisir un programme",
             tip_power_btn: "Marche/Arrêt",
@@ -505,6 +529,7 @@ class WashingMachineCard extends HTMLElement {
 
     static DEFAULTS = {
         appliance_type: "washer",
+        appliance_style: "classic",
         language: "auto",
         theme: "auto",
         currency: "€",
@@ -583,10 +608,9 @@ class WashingMachineCard extends HTMLElement {
      * @param {string} deviceId - Home Assistant device ID
      * @returns {object|null} Auto-generated home_connect config or null
      */
-    _autoDiscoverEntities(deviceId) {
+    _autoDiscoverEntities(deviceId, applianceType = this._config?.appliance_type || "washer") {
         if (!this._hass || !deviceId) return null;
 
-        const applianceType = this._config?.appliance_type || 'washer';
         const entities = {};
 
         // Get all entities for this device
@@ -655,6 +679,9 @@ class WashingMachineCard extends HTMLElement {
             'active_program_entity': /_(active_program|aktives_programm)$/,
             'selected_program_entity': /_(selected_program|ausgewahltes_programm)$/,
             'program_selector_entity': /_(selected_program|ausgewahltes_programm)$/,
+            'pause_entity': /^button\..*_(pause_program|programm_pausieren)$/,
+            'resume_entity': /^button\..*_(resume_program|programm_fortsetzen)$/,
+            'stop_entity': /^button\..*_(stop_program|programm_stoppen)$/,
 
             // Options
             'temperature_entity': /_(temperature|temperatur)$/,
@@ -701,6 +728,9 @@ class WashingMachineCard extends HTMLElement {
             'active_program_entity': /_(active_program|aktives_programm)$/,
             'selected_program_entity': /_(selected_program|ausgewahltes_programm)$/,
             'program_selector_entity': /_(selected_program|ausgewahltes_programm)$/,
+            'pause_entity': /^button\..*_(pause_program|programm_pausieren)$/,
+            'resume_entity': /^button\..*_(resume_program|programm_fortsetzen)$/,
+            'stop_entity': /^button\..*_(stop_program|programm_stoppen)$/,
 
             // Door
             'door_entity': /_(door|tur)$/,
@@ -768,6 +798,8 @@ class WashingMachineCard extends HTMLElement {
         }
 
         const mode = config.mode || "standard";
+        this._usesAutoDiscovery = mode === "home_connect" && !!config.device_id && !config.home_connect;
+        this._discoveredControlSignature = null;
         if (mode !== "standard" && mode !== "home_connect") {
             throw new Error(`washing-machine-card: Unsupported mode "${mode}"`);
         }
@@ -779,7 +811,7 @@ class WashingMachineCard extends HTMLElement {
         } else if (mode === "home_connect") {
             // Auto-discovery for Home Connect Mode
             if (config.device_id && !config.home_connect) {
-                const discovered = this._autoDiscoverEntities(config.device_id);
+                const discovered = this._autoDiscoverEntities(config.device_id, WashingMachineCard.normalizeType(config.appliance_type));
                 if (discovered) {
                     const applianceType = config.appliance_type || 'washer';
                     config = {
@@ -841,6 +873,21 @@ class WashingMachineCard extends HTMLElement {
                 this._showSetupMessage = false;
                 console.warn(`No Home Connect entities found for device: ${c.device_id}`);
             }
+        }
+
+        if (this._usesAutoDiscovery && this._config?.home_connect) {
+            const signature = Object.keys(hass.states || {})
+                .filter(id => /^button\..*_(pause_program|resume_program|stop_program|programm_pausieren|programm_fortsetzen|programm_stoppen)$/.test(id))
+                .map(id => `${id}:${hass.entities?.[id]?.device_id || hass.states[id]?.attributes?.device_id || ""}`)
+                .sort().join("|");
+            if (this._discoveredControlSignature !== null && signature !== this._discoveredControlSignature) {
+                const discovered = this._autoDiscoverEntities(this._config.device_id);
+                if (discovered) {
+                    const type = this._applianceType;
+                    this._config.home_connect[type] = { ...discovered, ...this._config.home_connect[type] };
+                }
+            }
+            this._discoveredControlSignature = signature;
         }
 
         // Update setup message flag based on current config state
@@ -1255,7 +1302,8 @@ class WashingMachineCard extends HTMLElement {
      * @returns {string|null}
      */
     _getActiveProgram() {
-        return this._hcEntity("active_program_entity")?.state || null;
+        const state = this._hcEntity("active_program_entity")?.state;
+        return state && !["unknown", "unavailable", "none"].includes(String(state).toLowerCase()) ? state : null;
     }
 
     /**
@@ -1263,7 +1311,8 @@ class WashingMachineCard extends HTMLElement {
      * @returns {string|null}
      */
     _getSelectedProgram() {
-        return this._hcEntity("selected_program_entity")?.state || null;
+        const state = (this._hcEntity("selected_program_entity") || this._hcEntity("program_selector_entity"))?.state;
+        return state && !["unknown", "unavailable", "none"].includes(String(state).toLowerCase()) ? state : null;
     }
 
     /**
@@ -1271,11 +1320,13 @@ class WashingMachineCard extends HTMLElement {
      * @returns {string|null} "open", "closed", or null
      */
     _getDoorState() {
-        const door = this._hcEntity("door_entity");
+        const door = this._isHomeConnectMode()
+            ? this._hcEntity("door_entity")
+            : this._st(this._config?.door_entity);
         if (!door) return null;
         const state = String(door.state).toLowerCase();
         if (state === "on" || state === "open") return "open";
-        if (state === "off" || state === "closed") return "closed";
+        if (state === "off" || state === "closed" || state === "locked") return "closed";
         return null;
     }
 
@@ -1932,8 +1983,15 @@ class WashingMachineCard extends HTMLElement {
         const hc = this._config?.home_connect?.[type];
 
         if (!hc?.program_selector_entity) {
-            console.warn("No program_selector_entity configured");
-            return;
+            const error = new Error("No program_selector_entity configured");
+            this._handleServiceError(error, "select_program");
+            return Promise.reject(error);
+        }
+        if (hc.program_selector_entity === hc.active_program_entity ||
+            hc.program_selector_entity.endsWith("_active_program")) {
+            const error = new Error(this._t.program_selector_is_active);
+            this._handleServiceError(error, "select_program");
+            return Promise.reject(error);
         }
 
         if (!this._getRemoteControlState()) {
@@ -1962,10 +2020,10 @@ class WashingMachineCard extends HTMLElement {
 
     /**
      * Start the appliance program
-     * Uses start_entity if configured, otherwise remote_start_entity
+     * Uses the active-program select or a configured start entity.
      * @returns {Promise|undefined}
      */
-    _hcStart() {
+    _hcStart(programName) {
         if (!this._isHomeConnectMode()) return;
 
         const type = this._applianceType;
@@ -1979,18 +2037,18 @@ class WashingMachineCard extends HTMLElement {
         }
 
         let p;
-        if (hc?.start_entity) {
+        if (programName && hc?.active_program_entity?.startsWith("select.")) {
+            p = this._selectOption(hc.active_program_entity, programName);
+        } else if (hc?.start_entity?.startsWith("button.")) {
+            p = this._pressButton(hc.start_entity);
+        } else if (hc?.start_entity) {
             p = this._turnOn(hc.start_entity);
-        } else if (hc?.remote_start_entity) {
-            const entity = this._hcEntity("remote_start_entity");
-            if (entity) {
-                p = this._toggle(entity.entity_id);
-            }
         }
 
         if (!p) {
-            console.warn("No start_entity or remote_start_entity configured");
-            return;
+            const error = new Error("No active program select or start entity configured");
+            this._handleServiceError(error, "start_program");
+            return Promise.reject(error);
         }
 
         return p.catch(error => {
@@ -2014,11 +2072,40 @@ class WashingMachineCard extends HTMLElement {
             return;
         }
 
-        return this._turnOn(hc.pause_entity)
+        const action = hc.pause_entity.startsWith("button.")
+            ? this._pressButton(hc.pause_entity)
+            : this._turnOn(hc.pause_entity);
+        return action
             .catch(error => {
                 this._handleServiceError(error, "pause_program");
                 return Promise.reject(error);
             });
+    }
+
+    _hcResume() {
+        const hc = this._config?.home_connect?.[this._applianceType];
+        if (!this._isHomeConnectMode() || !hc?.resume_entity) {
+            console.warn("No resume_entity configured");
+            return;
+        }
+        const action = hc.resume_entity.startsWith("button.")
+            ? this._pressButton(hc.resume_entity)
+            : this._turnOn(hc.resume_entity);
+        return action.catch(error => {
+            this._handleServiceError(error, "resume_program");
+            return Promise.reject(error);
+        });
+    }
+
+    async _hcReload() {
+        const hc = this._config?.home_connect?.[this._applianceType] || {};
+        const entityId = hc.operation_state_entity || hc.remote_start_entity || hc.program_selector_entity;
+        if (!entityId || typeof this._hass?.callWS !== "function")
+            throw new Error(this._t.reload_unavailable);
+        const entry = await this._hass.callWS({ type: "config/entity_registry/get", entity_id: entityId });
+        if (entry?.platform !== "home_connect" || !entry.config_entry_id)
+            throw new Error(this._t.reload_unavailable);
+        return this._callService("homeassistant", "reload_config_entry", { entry_id: entry.config_entry_id });
     }
 
     /**
@@ -2456,22 +2543,115 @@ class WashingMachineCard extends HTMLElement {
       <rect x="30" y="8" width="160" height="204" rx="18" fill="none" stroke="#c7cfda" stroke-width="1.4"/>
       <rect x="48"  y="210" width="10" height="7" rx="3" fill="#9aa6b4"/>
       <rect x="162" y="210" width="10" height="7" rx="3" fill="#9aa6b4"/>
-      ${top}`;
+      ${top}
+      <g class="siemens-detail" pointer-events="none">
+        <path d="M43 44h134" stroke="#8292a2" stroke-width=".8" opacity=".8"/>
+        <rect x="46" y="46" width="25" height="2" rx="1" fill="#8795a3"/>
+        <circle cx="171" cy="46" r="1.2" fill="#3baeb4"/>
+      </g>`;
+    }
+
+    _svgPerspectiveDefs(u) {
+        return `
+          <linearGradient id="${u}-door-metal" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f8fbfd"/>
+            <stop offset=".38" stop-color="#c5d0da"/>
+            <stop offset=".7" stop-color="#899aab"/>
+            <stop offset="1" stop-color="#e4ebf0"/>
+          </linearGradient>
+          <linearGradient id="${u}-door-glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7c9bb7"/>
+            <stop offset=".4" stop-color="#344d69"/>
+            <stop offset="1" stop-color="#14253d"/>
+          </linearGradient>`;
+    }
+
+    _svgPerspectiveTrim(type) {
+        const top = type === "oven" ? 30 : type === "microwave" ? 70 : 8;
+        return `
+        <g class="perspective-trim" pointer-events="none">
+          <path d="M37 ${top + 3} Q39 ${top} 48 ${top} H173 Q185 ${top} 188 ${top + 10}"
+                fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>
+          <path d="M187 ${top + 13} V199 Q187 207 181 210"
+                fill="none" stroke="#788b9d" stroke-width="3" opacity=".38"/>
+          <path d="M34 ${top + 14} V195" fill="none" stroke="#fff" stroke-width="2" opacity=".4"/>
+        </g>`;
+    }
+
+    _svgPerspectiveDoor(u, type) {
+        if (type === "washer" || type === "dryer") {
+            return `
+        <g class="hc-door-visual hc-washer-door" aria-hidden="true" pointer-events="none">
+          <path d="M52 99h10v12H52zm0 47h10v12H52z" fill="#75899d" stroke="#53677d" stroke-width="1"/>
+          <path d="M76 72c20 0 35 25 35 56s-15 56-35 56h-4V72z"
+                fill="#697e92" stroke="#4e6378" stroke-width="1.5"/>
+          <ellipse cx="74" cy="128" rx="31" ry="56" fill="url(#${u}-door-metal)"
+                   stroke="#718499" stroke-width="1.5"/>
+          <ellipse cx="74" cy="128" rx="25" ry="48" fill="#cbd6df" stroke="#e9f1f7" stroke-width="1.5"/>
+          <ellipse cx="74" cy="128" rx="21" ry="43" fill="url(#${u}-door-glass)"
+                   stroke="#4b6176" stroke-width="1.5"/>
+          <path d="M59 106c3-11 8-18 14-20M56 116l1-5" fill="none" stroke="#fff"
+                stroke-width="3" stroke-linecap="round" opacity=".55"/>
+          <path d="M93 112c3 2 4 7 4 16s-1 14-4 16" fill="none"
+                stroke="#dbe5ed" stroke-width="2.5" stroke-linecap="round"/>
+        </g>`;
+        }
+        if (type === "dishwasher") {
+            return `
+        <g class="hc-door-visual hc-dishwasher-door" aria-hidden="true" pointer-events="none">
+          <path d="M49 183h12v17H49zm110 0h12v17h-12z" fill="#6a7e91" stroke="#4c6074" stroke-width="1"/>
+          <path d="M40 124q-1-6 6-7h128q7 1 6 7l-13 68q-1 5-7 6H60q-6-1-7-6z"
+                fill="#738699" stroke="#53687d" stroke-width="1.5"/>
+          <path d="M40 124q-1-6 6-7h128q7 1 6 7l-13 61q-1 6-7 6H60q-6 0-7-6z"
+                fill="url(#${u}-door-metal)" stroke="#8193a5" stroke-width="1.5"/>
+          <path d="M46 124h128l-2 9H48z" fill="#293d53" stroke="#53687d" stroke-width="1"/>
+          <path d="M76 127h68" stroke="#d8e3ec" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M52 139h116l-9 44H61z" fill="#e1e8ed" opacity=".45"/>
+          <path d="M59 188h102" stroke="#f8fbfd" stroke-width="1.4" opacity=".7"/>
+        </g>`;
+        }
+        if (type === "oven") {
+            return `
+        <g class="hc-door-visual hc-dishwasher-door" aria-hidden="true" pointer-events="none">
+          <path d="M46 181h12v17H46zm116 0h12v17h-12z" fill="#718598" stroke="#52677a" stroke-width="1"/>
+          <path d="M39 150q-1-5 5-5h132q6 0 5 5l-11 43q-1 7-8 7H58q-7 0-8-7z"
+                fill="#566b7e" stroke="#354a5e" stroke-width="1.5"/>
+          <path d="M39 150q-1-5 5-5h132q6 0 5 5l-11 37q-1 6-8 6H58q-7 0-8-6z"
+                fill="#192b3e" stroke="#9aabb9" stroke-width="2"/>
+          <path d="M54 157h112l-7 26H61z" fill="url(#${u}-door-glass)" stroke="#62778a" stroke-width="1"/>
+          <path d="M70 162h55" stroke="#d6e5f0" stroke-width="2" opacity=".3"/>
+          <path d="M61 149h98" stroke="#cdd8e1" stroke-width="5" stroke-linecap="round"/>
+          <path d="M66 147h88" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".8"/>
+        </g>`;
+        }
+        return `
+        <g class="hc-door-visual hc-microwave-door" aria-hidden="true" pointer-events="none">
+          <path d="M38 116h10v12H38zm0 53h10v12H38z" fill="#788c9e" stroke="#52677a" stroke-width="1"/>
+          <path d="M43 111L14 103q-4-1-4 4v86q0 4 4 4l29-9z"
+                fill="#74889a" stroke="#526779" stroke-width="1.5"/>
+          <path d="M39 110L12 103q-4-1-4 4v85q0 4 4 4l27-9z"
+                fill="url(#${u}-door-metal)" stroke="#8495a4" stroke-width="1.5"/>
+          <path d="M34 118l-18-5v72l18-5z" fill="url(#${u}-door-glass)" stroke="#425a70" stroke-width="1.3"/>
+          <path d="M19 119v46" stroke="#dbeaf3" stroke-width="2" opacity=".4"/>
+          <path d="M12 108v82" stroke="#f8fbff" stroke-width="1.5" opacity=".7"/>
+        </g>`;
     }
 
     _svgWasher(u) {
         const mode = this._getMode();
         const isHc = mode === "home_connect";
         const interactiveClass = isHc ? "hc-interactive" : "";
+        const applianceStyle = ["siemens_white", "siemens_steel", "siemens_3d"].includes(this._config?.appliance_style)
+            ? this._config.appliance_style : "classic";
         const t = this._t;
 
         return `
-      <svg class="machine ${interactiveClass}" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
+      <svg class="machine ${interactiveClass}${applianceStyle === "classic" ? "" : ` appliance-${applianceStyle}`}" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="${u}-body" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#ffffff"/>
-            <stop offset=".55" stop-color="#f2f5f9"/>
-            <stop offset="1" stop-color="#d9e0e9"/>
+            <stop offset="0" stop-color="var(--wm-machine-body-start, #ffffff)"/>
+            <stop offset=".55" stop-color="var(--wm-machine-body-middle, #f2f5f9)"/>
+            <stop offset="1" stop-color="var(--wm-machine-body-end, #d9e0e9)"/>
           </linearGradient>
           <radialGradient id="${u}-glass" cx=".38" cy=".32" r=".95">
             <stop offset="0" stop-color="#31456e"/>
@@ -2482,6 +2662,7 @@ class WashingMachineCard extends HTMLElement {
             <stop offset="0" stop-color="#ffffff"/>
             <stop offset="1" stop-color="#d5dce5"/>
           </linearGradient>
+          ${applianceStyle === "siemens_3d" ? this._svgPerspectiveDefs(u) : ""}
         </defs>
         ${this._svgChassis(u, {
             topPanel: `
@@ -2513,15 +2694,12 @@ class WashingMachineCard extends HTMLElement {
           <circle cx="110" cy="128" r="53" fill="none" stroke="#2f80ed" stroke-width="5.5"
                   stroke-linecap="round" stroke-dasharray="104 62.5" opacity=".95"/>
         </g>
-        ${isHc ? `
-        <g class="hc-door-visual" aria-hidden="true" pointer-events="none">
-          <circle cx="110" cy="128" r="47" fill="#bac7d5"/>
-          <circle cx="110" cy="128" r="40" fill="#273b56"/>
-          <circle cx="110" cy="128" r="33" fill="none" stroke="#8fa3b8" stroke-width="2"/>
-          <g class="hc-washer-door">
-            <ellipse cx="70" cy="128" rx="14" ry="53" fill="#e3e9f0" stroke="#aab8c8" stroke-width="3"/>
-            <ellipse cx="70" cy="128" rx="8" ry="38" fill="#68809c" stroke="#d7e1eb" stroke-width="2"/>
-          </g>
+        ${applianceStyle === "siemens_3d" ? this._svgPerspectiveTrim("washer") + this._svgPerspectiveDoor(u, "washer") : isHc ? `
+        <g class="hc-door-visual hc-washer-door" aria-hidden="true" pointer-events="none">
+          <path d="M110 81 A47 47 0 0 0 110 175 Z" fill="#c6d1dd" stroke="#aab8c8" stroke-width="2"/>
+          <path d="M110 90 A38 38 0 0 0 110 166 Z" fill="#60758d" opacity=".8"/>
+          <path d="M110 98 A30 30 0 0 0 110 158 Z" fill="#9eb0c2" opacity=".35"/>
+          <path d="M110 81v94" stroke="#dce5ee" stroke-width="2"/>
         </g>` : ''}
 
         ${isHc ? `
@@ -2543,6 +2721,7 @@ class WashingMachineCard extends HTMLElement {
     }
 
     _svgDryer(u) {
+        const perspective = this._config?.appliance_style === "siemens_3d";
         const top = `
       <rect x="42" y="20" width="34" height="13" rx="4" fill="#cfd7e0"/>
       <rect x="46" y="23" width="26" height="3.2" rx="1.4" fill="#9aa6b4"/>
@@ -2556,12 +2735,12 @@ class WashingMachineCard extends HTMLElement {
       <circle cx="176" cy="27" r="3.2" fill="#31415a"/>
       <rect x="175.1" y="18.5" width="1.8" height="6.5" rx=".9" fill="#31415a"/>`;
         return `
-      <svg class="machine" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
+      <svg class="machine${perspective ? " appliance-siemens_3d" : ""}" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="${u}-body" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#ffffff"/>
-            <stop offset=".55" stop-color="#f2f5f9"/>
-            <stop offset="1" stop-color="#d9e0e9"/>
+            <stop offset="0" stop-color="var(--wm-machine-body-start, #ffffff)"/>
+            <stop offset=".55" stop-color="var(--wm-machine-body-middle, #f2f5f9)"/>
+            <stop offset="1" stop-color="var(--wm-machine-body-end, #d9e0e9)"/>
           </linearGradient>
           <radialGradient id="${u}-glass" cx=".38" cy=".32" r=".95">
             <stop offset="0" stop-color="#4a3a2e"/>
@@ -2576,6 +2755,7 @@ class WashingMachineCard extends HTMLElement {
             <stop offset="0" stop-color="#ffb347" stop-opacity=".55"/>
             <stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
           </radialGradient>
+          ${perspective ? this._svgPerspectiveDefs(u) : ""}
         </defs>
         ${this._svgChassis(u, {
             topPanel: top
@@ -2611,6 +2791,7 @@ class WashingMachineCard extends HTMLElement {
           <line x1="80" y1="202" x2="140" y2="202"/>
           <line x1="80" y1="206" x2="140" y2="206"/>
         </g>
+        ${perspective ? this._svgPerspectiveTrim("dryer") + this._svgPerspectiveDoor(u, "dryer") : ""}
       </svg>`;
     }
 
@@ -2618,6 +2799,8 @@ class WashingMachineCard extends HTMLElement {
         const mode = this._getMode();
         const isHc = mode === "home_connect";
         const interactiveClass = isHc ? "hc-interactive" : "";
+        const applianceStyle = ["siemens_white", "siemens_steel", "siemens_3d"].includes(this._config?.appliance_style)
+            ? this._config.appliance_style : "classic";
         const t = this._t;
 
         const top = `
@@ -2629,12 +2812,12 @@ class WashingMachineCard extends HTMLElement {
       <circle cx="162" cy="29" r="5.5" fill="#e9edf3" stroke="#c2cbd6" stroke-width="1"/>
       <circle cx="162" cy="29" r="1.8" fill="#31415a"/>`;
         return `
-      <svg class="machine ${interactiveClass}" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
+      <svg class="machine ${interactiveClass}${applianceStyle === "classic" ? "" : ` appliance-${applianceStyle}`}" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="${u}-body" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#ffffff"/>
-            <stop offset=".55" stop-color="#f2f5f9"/>
-            <stop offset="1" stop-color="#d9e0e9"/>
+            <stop offset="0" stop-color="var(--wm-machine-body-start, #ffffff)"/>
+            <stop offset=".55" stop-color="var(--wm-machine-body-middle, #f2f5f9)"/>
+            <stop offset="1" stop-color="var(--wm-machine-body-end, #d9e0e9)"/>
           </linearGradient>
           <radialGradient id="${u}-glass" cx=".4" cy=".28" r="1">
             <stop offset="0" stop-color="#2f4a6e"/>
@@ -2650,6 +2833,7 @@ class WashingMachineCard extends HTMLElement {
             <stop offset=".45" stop-color="#7eb6ff" stop-opacity=".55"/>
             <stop offset="1" stop-color="#7eb6ff" stop-opacity=".15"/>
           </linearGradient>
+          ${applianceStyle === "siemens_3d" ? this._svgPerspectiveDefs(u) : ""}
           <clipPath id="${u}-clip">
             <rect x="56" y="60" width="108" height="120" rx="8"/>
           </clipPath>
@@ -2716,11 +2900,12 @@ class WashingMachineCard extends HTMLElement {
               stroke="#2f80ed" stroke-width="4" stroke-linecap="round"
               stroke-dasharray="90 70" opacity=".9"/>
         <rect x="78" y="188" width="64" height="7" rx="3.5" fill="#cfd7e0" stroke="#b4bec9" stroke-width="1"/>
-        ${isHc ? `
-        <g class="hc-door-visual" aria-hidden="true" pointer-events="none">
-          <rect x="56" y="60" width="108" height="120" rx="8" fill="#263a52" stroke="#91a2b5" stroke-width="3"/>
-          <path d="M66 103h88 M66 138h88" stroke="#acbac9" stroke-width="4" stroke-linecap="round"/>
-          <path d="M53 181h114l-9 24H62z" fill="#e3e9f0" stroke="#aab8c8" stroke-width="2"/>
+        ${applianceStyle === "siemens_3d" ? this._svgPerspectiveTrim("dishwasher") + this._svgPerspectiveDoor(u, "dishwasher") : isHc ? `
+        <g class="hc-door-visual hc-dishwasher-door" aria-hidden="true" pointer-events="none">
+          <path d="M56 120h108l8 68H48z" fill="#c7d2de" stroke="#a4b4c5" stroke-width="2"/>
+          <path d="M66 128h88l5 47H61z" fill="#e5ebf1" stroke="#b5c2cf" stroke-width="1.5"/>
+          <path d="M73 135h74" stroke="#aab9c8" stroke-width="2" stroke-linecap="round"/>
+          <path d="M48 188h124l-10 17H58z" fill="#d2dce6" stroke="#aab8c8" stroke-width="2"/>
         </g>` : ''}
 
         ${isHc ? `
@@ -2738,6 +2923,7 @@ class WashingMachineCard extends HTMLElement {
     }
 
     _svgOven(u) {
+        const perspective = this._config?.appliance_style === "siemens_3d";
         const top = `
       <rect x="42" y="40" width="88" height="22" rx="8" fill="#0d1526"/>
       <text id="dispTime" x="78" y="55" text-anchor="middle"
@@ -2748,12 +2934,12 @@ class WashingMachineCard extends HTMLElement {
       <circle cx="172" cy="51" r="3.4" fill="#31415a"/>
       <rect x="171" y="41.5" width="2" height="7" rx="1" fill="#f0a04b"/>`;
         return `
-      <svg class="machine" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
+      <svg class="machine${perspective ? " appliance-siemens_3d" : ""}" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="${u}-body" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#ffffff"/>
-            <stop offset=".55" stop-color="#f2f5f9"/>
-            <stop offset="1" stop-color="#d9e0e9"/>
+            <stop offset="0" stop-color="var(--wm-machine-body-start, #ffffff)"/>
+            <stop offset=".55" stop-color="var(--wm-machine-body-middle, #f2f5f9)"/>
+            <stop offset="1" stop-color="var(--wm-machine-body-end, #d9e0e9)"/>
           </linearGradient>
           <radialGradient id="${u}-glass" cx=".4" cy=".28" r="1">
             <stop offset="0" stop-color="#4a3428"/>
@@ -2771,6 +2957,7 @@ class WashingMachineCard extends HTMLElement {
           <clipPath id="${u}-clip">
             <rect x="52" y="80" width="116" height="102" rx="8"/>
           </clipPath>
+          ${perspective ? this._svgPerspectiveDefs(u) : ""}
         </defs>
         <ellipse cx="110" cy="222" rx="76" ry="8" fill="#20304a" opacity=".16"/>
         <rect x="30" y="30" width="160" height="182" rx="18" fill="url(#${u}-body)"/>
@@ -2814,17 +3001,19 @@ class WashingMachineCard extends HTMLElement {
               stroke="#f0a04b" stroke-width="4" stroke-linecap="round"
               stroke-dasharray="90 70" opacity=".9"/>
         <rect x="78" y="188" width="64" height="8" rx="4" fill="#cfd7e0" stroke="#b4bec9" stroke-width="1"/>
+        ${perspective ? this._svgPerspectiveTrim("oven") + this._svgPerspectiveDoor(u, "oven") : ""}
       </svg>`;
     }
 
     _svgMicrowave(u) {
+        const perspective = this._config?.appliance_style === "siemens_3d";
         return `
-      <svg class="machine" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
+      <svg class="machine${perspective ? " appliance-siemens_3d" : ""}" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="${u}-body" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#ffffff"/>
-            <stop offset=".55" stop-color="#f2f5f9"/>
-            <stop offset="1" stop-color="#d9e0e9"/>
+            <stop offset="0" stop-color="var(--wm-machine-body-start, #ffffff)"/>
+            <stop offset=".55" stop-color="var(--wm-machine-body-middle, #f2f5f9)"/>
+            <stop offset="1" stop-color="var(--wm-machine-body-end, #d9e0e9)"/>
           </linearGradient>
           <radialGradient id="${u}-glass" cx=".38" cy=".3" r="1">
             <stop offset="0" stop-color="#2a3a52"/>
@@ -2842,12 +3031,30 @@ class WashingMachineCard extends HTMLElement {
           <clipPath id="${u}-clip">
             <rect x="46" y="110" width="100" height="78" rx="8"/>
           </clipPath>
+          ${perspective ? this._svgPerspectiveDefs(u) : ""}
         </defs>
         <ellipse cx="110" cy="222" rx="76" ry="8" fill="#20304a" opacity=".16"/>
         <rect x="30" y="70" width="160" height="142" rx="16" fill="url(#${u}-body)"/>
         <rect x="30" y="70" width="160" height="142" rx="16" fill="none" stroke="#c7cfda" stroke-width="1.4"/>
         <rect x="48" y="210" width="10" height="7" rx="3" fill="#9aa6b4"/>
         <rect x="162" y="210" width="10" height="7" rx="3" fill="#9aa6b4"/>
+        ${perspective ? `
+        <rect x="156" y="80" width="28" height="120" rx="5" fill="#d6e0e7" stroke="#aab9c5" stroke-width="1.2"/>
+        <rect x="159" y="84" width="22" height="14" rx="2" fill="#0d1526"/>
+        <text id="dispTime" x="170" y="94" text-anchor="middle"
+              font-family="ui-monospace, 'SF Mono', Consolas, monospace"
+              font-size="7" font-weight="700" fill="#e8f1ff">--:--</text>
+        <circle id="dispDot" cx="179" cy="86" r="1.2" fill="#22b263"/>
+        <circle cx="170" cy="113" r="8" fill="url(#${u}-door-metal)" stroke="#8193a5" stroke-width="1.2"/>
+        <circle cx="170" cy="113" r="2" fill="#31415a"/>
+        <g class="mw-dots" fill="#8a9cac">
+          <circle cx="163" cy="133" r="2"/><circle cx="170" cy="133" r="2"/><circle cx="177" cy="133" r="2"/>
+          <circle cx="163" cy="145" r="2"/><circle cx="170" cy="145" r="2"/><circle cx="177" cy="145" r="2"/>
+        </g>
+        <rect x="161" y="160" width="18" height="4" rx="2" fill="#a4b4c1"/>
+        <rect x="161" y="171" width="18" height="4" rx="2" fill="#a4b4c1"/>
+        <rect x="161" y="182" width="18" height="4" rx="2" fill="#a4b4c1"/>
+        ` : `
         <rect x="42" y="80" width="100" height="18" rx="9" fill="#0d1526"/>
         <text id="dispTime" x="84" y="93" text-anchor="middle"
               font-family="ui-monospace, 'SF Mono', Consolas, monospace"
@@ -2865,6 +3072,7 @@ class WashingMachineCard extends HTMLElement {
         <rect x="160" y="160" width="20" height="10" rx="3" fill="#dfe5ec" stroke="#c2cbd6" stroke-width="1"/>
         <rect x="160" y="174" width="20" height="10" rx="3" fill="#dfe5ec" stroke="#c2cbd6" stroke-width="1"/>
         <rect x="160" y="188" width="20" height="10" rx="3" fill="#f0a04b" opacity=".9"/>
+        `}
         <rect x="38" y="102" width="112" height="98" rx="12" fill="url(#${u}-frame)"/>
         <rect x="38" y="102" width="112" height="98" rx="12" fill="none" stroke="#c2cbd6" stroke-width="1.4"/>
         <rect x="46" y="110" width="100" height="78" rx="8" fill="url(#${u}-glass)"/>
@@ -2897,6 +3105,7 @@ class WashingMachineCard extends HTMLElement {
               stroke="#f0a04b" stroke-width="4" stroke-linecap="round"
               stroke-dasharray="70 55" opacity=".9"/>
         <rect x="42" y="130" width="6" height="36" rx="3" fill="#cfd7e0" stroke="#b4bec9" stroke-width="1"/>
+        ${perspective ? this._svgPerspectiveTrim("microwave") + this._svgPerspectiveDoor(u, "microwave") : ""}
       </svg>`;
     }
 
@@ -3074,6 +3283,25 @@ class WashingMachineCard extends HTMLElement {
 
         .hero { display: flex; justify-content: center; padding: 14px 0 6px; }
         .machine { width: 210px; max-width: 62%; filter: brightness(var(--wm-appliance-dim)); }
+        .appliance-siemens_white {
+          --wm-machine-body-start: #ffffff;
+          --wm-machine-body-middle: #f7f8f8;
+          --wm-machine-body-end: #c9d2d7;
+        }
+        .appliance-siemens_steel {
+          --wm-machine-body-start: #edf2f4;
+          --wm-machine-body-middle: #b7c1c7;
+          --wm-machine-body-end: #87959e;
+        }
+        .appliance-siemens_3d {
+          --wm-machine-body-start: #ffffff;
+          --wm-machine-body-middle: #e8edf1;
+          --wm-machine-body-end: #a9b8c5;
+        }
+        .siemens-detail { display: none; }
+        .appliance-siemens_white .siemens-detail,
+        .appliance-siemens_steel .siemens-detail,
+        .appliance-siemens_3d .siemens-detail { display: inline; }
         .machine.tappable { cursor: pointer; outline: none; }
         .machine.tappable:focus-visible { outline: 2px solid var(--wm-accent); outline-offset: 4px; border-radius: 14px; }
 
@@ -3219,8 +3447,15 @@ class WashingMachineCard extends HTMLElement {
           .door-group, .hc-door-visual { transition: none !important; }
         }
 
-        .hc-door-visual { opacity: 0; transition: opacity .3s ease; }
-        .door-open .hc-door-visual { opacity: 1; }
+        .hc-door-visual {
+          opacity: 0;
+          transform-box: view-box;
+          transition: opacity .3s ease, transform .3s ease;
+        }
+        .hc-washer-door { transform: translateX(-12px); }
+        .hc-microwave-door { transform: translateX(-12px); }
+        .hc-dishwasher-door { transform: translateY(12px); }
+        .door-open:not(.running) .hc-door-visual { opacity: 1; transform: translate(0, 0); }
 
         .door-group {
           transform-box: view-box;
@@ -3267,7 +3502,7 @@ class WashingMachineCard extends HTMLElement {
           margin-top: 3px; max-width: 58px; overflow: hidden; white-space: nowrap;
         }
         .st-col { flex: 1; min-width: 0; }
-        .st-state { font-size: 16.5px; font-weight: 700; }
+        .st-state { font-size: 16.5px; font-weight: 700; overflow-wrap: anywhere; hyphens: auto; }
         .st-door-status {
           display: flex;
           align-items: center;
@@ -3404,6 +3639,8 @@ class WashingMachineCard extends HTMLElement {
           align-items: center;
           gap: 6px;
           position: relative;
+          color: inherit;
+          font: inherit;
         }
         .hc-program-item:hover {
           background: var(--wm-btn-on-bg, #eaf3fe);
@@ -3420,6 +3657,32 @@ class WashingMachineCard extends HTMLElement {
           border-color: #22b263;
           border-width: 2.5px;
         }
+        .hc-program-item.selected:not(.active)::after {
+          content: "✓";
+          position: absolute;
+          top: 6px;
+          right: 6px;
+        }
+        .hc-program-item:disabled, .hc-action-btn:disabled, .hc-pill-btn:disabled {
+          opacity: .55;
+          cursor: not-allowed;
+        }
+        .hc-program-actions, .hc-run-actions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-top: 12px;
+        }
+        .hc-run-actions .hc-action-btn { padding: 7px 12px; font-size: 12px; }
+        .hc-dialog-error, .hc-error {
+          margin-top: 12px;
+          padding: 8px 12px;
+          border-radius: 8px;
+          background: #fce4e1;
+          color: #8d2418;
+          font-size: 13px;
+        }
+        .hc-maintenance { margin-top: 16px; }
         .hc-program-badge {
           position: absolute;
           top: 6px;
@@ -3434,7 +3697,8 @@ class WashingMachineCard extends HTMLElement {
         .hc-program-name {
           font-size: 12px;
           font-weight: 700;
-          word-break: break-word;
+          overflow-wrap: anywhere;
+          hyphens: auto;
         }
 
         /* Home Connect Options Dialog */
@@ -3651,12 +3915,14 @@ class WashingMachineCard extends HTMLElement {
         }
         .hc-program-row {
           display: flex;
+          flex-wrap: wrap;
           align-items: center;
           justify-content: space-between;
           gap: 8px;
           font-size: 12px;
         }
         .hc-program-label {
+          flex-shrink: 0;
           font-weight: 700;
           letter-spacing: 0.5px;
           color: var(--wm-label);
@@ -3666,10 +3932,13 @@ class WashingMachineCard extends HTMLElement {
         .hc-program-value {
           font-size: 13px;
           font-weight: 700;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
+          flex: 1 1 120px;
+          min-width: 0;
+          text-align: right;
+          overflow-wrap: anywhere;
+          hyphens: auto;
         }
+        .xnarrow .hc-program-value { font-size: 11px; }
         .hc-program-progress {
           height: 4px;
           border-radius: 3px;
@@ -3779,6 +4048,7 @@ class WashingMachineCard extends HTMLElement {
           </div>
 
           <div class="hero" id="hero">${this._machineSvg()}</div>
+          <div class="hc-error hidden" id="hcError" role="alert"></div>
 
           <div class="panel status-panel" id="statusPanel">
             <div class="ring-box" id="ringBox">
@@ -3819,6 +4089,11 @@ class WashingMachineCard extends HTMLElement {
                 </div>
               </div>
               <div class="hc-features hidden" id="hcFeatures"></div>
+              <div class="hc-run-actions hidden" id="hcRunActions">
+                <button class="hc-action-btn hc-pause-btn hidden" id="hcPauseBtn">${t.pause_program}</button>
+                <button class="hc-action-btn hc-start-btn hidden" id="hcResumeBtn">${t.resume_program}</button>
+                <button class="hc-action-btn hc-stop-btn hidden" id="hcStopBtn">${t.stop_program}</button>
+              </div>
             </div>
           </div>
 
@@ -3872,6 +4147,22 @@ class WashingMachineCard extends HTMLElement {
         const mi = (ent) => () => this._moreInfo(ent);
         this._el("chartBtn").addEventListener("click", mi(c.power_entity || c.status_entity));
         this._el("optionsBtn")?.addEventListener("click", () => this._openOptionsDialog());
+        const bindControl = (id, action) => {
+            this._el(id)?.addEventListener("click", async (event) => {
+                const button = event.currentTarget;
+                button.disabled = true;
+                try {
+                    await action();
+                } catch (error) {
+                    console.error("Home Connect control failed:", error);
+                } finally {
+                    button.disabled = false;
+                }
+            });
+        };
+        bindControl("hcPauseBtn", () => this._hcPause());
+        bindControl("hcResumeBtn", () => this._hcResume());
+        bindControl("hcStopBtn", () => window.confirm(this._t.confirm_stop_program) ? this._hcStop() : undefined);
         if (c.power_entity)
             this._el("powerValue").addEventListener("click", mi(c.power_entity));
         if (c.notify_entity)
@@ -4011,12 +4302,18 @@ class WashingMachineCard extends HTMLElement {
         if (!programName) return "";
         // Strip Home Connect API prefix, e.g. "LaundryCare.Washer.Program.Cotton" → "Cotton"
         const parts = programName.split(".");
-        const cleanName = parts[parts.length - 1] || programName;
+        const cleanName = (parts[parts.length - 1] || programName)
+            .replace(/^(?:laundry_care|dishcare|dish_care)_(?:washer_dryer|washer|dryer|dishwasher)_program_/i, "");
         // Look up in the locale's programs map first
         const programs = this._t?.programs || {};
         if (programs[cleanName]) return programs[cleanName];
+        const normalized = cleanName.replace(/[_\s-]/g, "").toLowerCase();
+        const translatedKey = Object.keys(programs).find(key => key.toLowerCase() === normalized);
+        if (translatedKey) return programs[translatedKey];
         // Fallback: split CamelCase into words (e.g. "EasyCare" → "Easy Care")
-        return cleanName.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2");
+        return cleanName.replace(/_+/g, " ")
+            .replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2")
+            .replace(/(\p{Lu}+)(\p{Lu}\p{Ll})/gu, "$1 $2");
     }
 
     _getProgramIcon(programName) {
@@ -4058,6 +4355,8 @@ class WashingMachineCard extends HTMLElement {
                                   defaultPrograms;
 
         const selectedProgram = this._getSelectedProgram();
+        let chosenProgram = selectedProgram && !["unknown", "unavailable"].includes(selectedProgram)
+            ? selectedProgram : null;
         const activeProgram = this._getActiveProgram();
 
         // Check if remote control is enabled
@@ -4075,7 +4374,7 @@ class WashingMachineCard extends HTMLElement {
                         ⚠️ ${t.remote_control_required || "Remote control must be enabled on the appliance"}
                     </div>
                 ` : ''}
-                ${remoteControlEnabled && !remoteStartEnabled ? `
+                ${remoteControlEnabled && this._hcEntity("remote_start_entity") && !remoteStartEnabled ? `
                     <div class="hc-info" style="background: #d1ecf1; padding: 12px; border-radius: 8px; margin-bottom: 16px; color: #0c5460; font-size: 13px;">
                         ℹ️ ${t.remote_start_required || "Remote start must be activated on the appliance"}
                     </div>
@@ -4089,23 +4388,21 @@ class WashingMachineCard extends HTMLElement {
                         if (isActive) classes.push('active');
 
                         return `
-                        <div class="${classes.join(' ')}" data-program="${prog}">
+                        <button type="button" class="${classes.join(' ')}" data-program="${prog}">
                             <div class="hc-program-icon">${this._getProgramIcon(prog)}</div>
                             <div class="hc-program-name">${this._translateProgram(prog)}</div>
                             ${isActive ? '<div class="hc-program-badge">▶</div>' : ''}
-                            ${isSelected && !isActive ? '<div class="hc-program-badge">✓</div>' : ''}
-                        </div>
+                        </button>
                     `;
                     }).join('')}
                 </div>
-                ${selectedProgram && selectedProgram !== activeProgram ? `
-                    <div class="hc-program-actions" style="margin-top: 16px; display: flex; gap: 8px; justify-content: center;">
-                        <button class="hc-action-btn hc-start-btn" id="startProgramBtn">
-                            <span class="hc-btn-icon">▶</span>
-                            <span>${t.start_program || "Start Program"}</span>
-                        </button>
-                    </div>
-                ` : ''}
+                <div class="hc-dialog-error hidden" id="hcDialogError" role="alert"></div>
+                <div class="hc-program-actions">
+                    <button class="hc-action-btn hc-start-btn" id="startProgramBtn" ${chosenProgram ? "" : "disabled"}>
+                        <span class="hc-btn-icon">▶</span>
+                        <span>${t.start_program}</span>
+                    </button>
+                </div>
                 <div class="hc-dialog-footer" style="margin-top: 16px; padding: 12px; background: #f5f7fa; border-radius: 8px; font-size: 12px; color: #6c757d;">
                     <div><strong>Workflow:</strong></div>
                     <div>1. Select program (✓) → 2. Set options → 3. Click Start button (▶)</div>
@@ -4115,31 +4412,39 @@ class WashingMachineCard extends HTMLElement {
 
         dialog.querySelector("#closeHcDialog")?.addEventListener("click", () => dialog.close());
 
-        // Bind start program button
         const startBtn = dialog.querySelector("#startProgramBtn");
         if (startBtn) {
-            startBtn.addEventListener("click", () => {
-                if (selectedProgram) {
-                    const activeEntity = this._hcEntity("active_program_entity");
-                    if (activeEntity) {
-                        this._selectOption(activeEntity.entity_id, selectedProgram)
-                            .catch(error => {
-                                this._handleServiceError(error, "start_program");
-                            });
-                    }
+            startBtn.addEventListener("click", async () => {
+                if (!chosenProgram) return;
+                startBtn.disabled = true;
+                try {
+                    await this._hcStart(chosenProgram);
+                    dialog.close();
+                } catch (error) {
+                    this._showDialogError(dialog, error);
+                    startBtn.disabled = false;
                 }
-                dialog.close();
             });
         }
 
         const items = dialog.querySelectorAll(".hc-program-item");
         items.forEach(item => {
-            item.addEventListener("click", () => {
+            item.addEventListener("click", async () => {
                 const program = item.dataset.program;
-                dialog.close();
-                if (program) {
-                    // Just select the program (don't start)
-                    this._hcSelectProgram(program);
+                if (!program) return;
+                items.forEach(option => { option.disabled = true; });
+                if (startBtn) startBtn.disabled = true;
+                try {
+                    await this._hcSelectProgram(program);
+                    chosenProgram = program;
+                    items.forEach(option => option.classList.toggle("selected", option === item));
+                    const errorEl = dialog.querySelector("#hcDialogError");
+                    if (errorEl) errorEl.classList.add("hidden");
+                } catch (error) {
+                    this._showDialogError(dialog, error);
+                } finally {
+                    items.forEach(option => { option.disabled = false; });
+                    if (startBtn) startBtn.disabled = !chosenProgram;
                 }
             });
         });
@@ -4148,6 +4453,14 @@ class WashingMachineCard extends HTMLElement {
             dialog.showModal();
         } else {
             dialog.setAttribute("open", "");
+        }
+    }
+
+    _showDialogError(dialog, error) {
+        const errorEl = dialog.querySelector("#hcDialogError");
+        if (errorEl) {
+            errorEl.textContent = error?.message || this._t.service_call_failed;
+            errorEl.classList.remove("hidden");
         }
     }
 
@@ -4296,10 +4609,29 @@ class WashingMachineCard extends HTMLElement {
             </div>
             <div class="hc-dialog-body">
                 ${contentHtml}
+                <div class="hc-dialog-error hidden" id="hcDialogError" role="alert"></div>
+                <div class="hc-option-section hc-maintenance">
+                    <button class="hc-pill-btn" id="hcReloadBtn">${t.reload_home_connect}</button>
+                </div>
             </div>
         `;
 
         dialog.querySelector("#closeHcDialog")?.addEventListener("click", () => dialog.close());
+        dialog.querySelector("#hcReloadBtn")?.addEventListener("click", async (event) => {
+            if (!window.confirm(t.confirm_reload_home_connect)) return;
+            const button = event.currentTarget;
+            button.disabled = true;
+            button.textContent = t.reload_in_progress;
+            try {
+                await this._hcReload();
+                dialog.close();
+            } catch (error) {
+                this._showDialogError(dialog, error);
+                console.error("Home Connect reload failed:", error);
+                button.disabled = false;
+                button.textContent = t.reload_home_connect;
+            }
+        });
 
         // Bind i-Dos toggles
         dialog.querySelectorAll("input[data-idos]").forEach(input => {
@@ -4434,6 +4766,7 @@ class WashingMachineCard extends HTMLElement {
 
         const running = this._isRunning();
         wrap.classList.toggle("running", running);
+        wrap.classList.toggle("door-open", this._getDoorState() === "open");
         this._el("name").textContent = c.name || t.name;
         const status = this._st(c.status_entity);
         const noData = !status || ["unknown", "unavailable"].includes(status.state);
@@ -4779,6 +5112,7 @@ class WashingMachineCard extends HTMLElement {
             stateText = this._translateProgram(activeProgram);
         }
         this._el("stState").textContent = stateText;
+        this._el("stState").lang = t.locale;
 
         const hideStatus = !!c.hide_status_panel && !active && state !== "finished";
         this._el("statusPanel").classList.toggle("hidden", hideStatus);
@@ -4805,18 +5139,25 @@ class WashingMachineCard extends HTMLElement {
             this._el("barFill").style.width = `${frac * 100}%`;
         }
 
-        if (this._el("optionsBtn")) {
-            const hasOptions = !!(
-                this._hcEntity("temperature_entity") ||
-                this._hcEntity("spin_speed_entity") ||
-                this._hcEntity("child_lock_entity") ||
-                this._hcEntity("hygiene_plus_entity") ||
-                this._hcEntity("intensive_zone_entity") ||
-                this._hcEntity("variospeed_plus_entity") ||
-                this._hcEntity("silence_on_demand_entity") ||
-                this._hcEntity("brilliant_dry_entity")
-            );
-            this._el("optionsBtn").classList.toggle("hidden", !hasOptions);
+        this._el("optionsBtn")?.classList.remove("hidden");
+
+        const available = (key) => {
+            const entity = this._hcEntity(key);
+            const state = String(entity?.state).toLowerCase();
+            return !!entity && state !== "unavailable" &&
+                (state !== "unknown" || hc?.[key]?.startsWith("button."));
+        };
+        const canPause = running && available("pause_entity");
+        const canResume = state === "paused" && available("resume_entity");
+        const canStop = (running || state === "paused") && available("stop_entity");
+        this._el("hcPauseBtn")?.classList.toggle("hidden", !canPause);
+        this._el("hcResumeBtn")?.classList.toggle("hidden", !canResume);
+        this._el("hcStopBtn")?.classList.toggle("hidden", !canStop);
+        this._el("hcRunActions")?.classList.toggle("hidden", !(canPause || canResume || canStop));
+        const errorEl = this._el("hcError");
+        if (errorEl) {
+            errorEl.textContent = this._errorState?.message || "";
+            errorEl.classList.toggle("hidden", !this._errorState);
         }
 
         if (c.notify_entity) {
@@ -4888,7 +5229,10 @@ class WashingMachineCard extends HTMLElement {
         const progressFill = this._el("hcProgressFill");
 
         if (label) label.textContent = this._t.active_program || "Program";
-        if (value) value.textContent = this._translateProgram(activeProgram);
+        if (value) {
+            value.textContent = this._translateProgram(activeProgram);
+            value.lang = this._t.locale;
+        }
 
         const progress = this._getProgress();
         if (progressBar && progressFill) {
@@ -5213,6 +5557,15 @@ class WashingMachineCardEditor extends HTMLElement {
                         selector: {
                             entity: {}
                         },
+                    }, {
+                        key: "door_entity",
+                        kind: "entity",
+                        title: "Door sensor (optional)",
+                        description: "Open/closed sensor for the 3D appliance illustration",
+                        visibleWhen: (config) => (config?.mode || "standard") === "standard",
+                        selector: {
+                            entity: { domain: ["sensor", "binary_sensor"] }
+                        },
                     },
                 ],
             }, {
@@ -5229,6 +5582,22 @@ class WashingMachineCardEditor extends HTMLElement {
                             select: {
                                 mode: "dropdown",
                                 options: WashingMachineCardEditor._languageOptions(),
+                            },
+                        },
+                    }, {
+                        key: "appliance_style",
+                        kind: "select",
+                        title: "Appliance appearance",
+                        default: D.appliance_style,
+                        selector: {
+                            select: {
+                                mode: "dropdown",
+                                options: [
+                                    { value: "classic", label: "Classic" },
+                                    { value: "siemens_white", label: "Siemens-inspired white" },
+                                    { value: "siemens_steel", label: "Siemens-inspired stainless steel" },
+                                    { value: "siemens_3d", label: "Siemens-inspired 3D" },
+                                ],
                             },
                         },
                     }, {

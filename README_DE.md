@@ -100,6 +100,7 @@ type: custom:washing-machine-card
 appliance_type: washer                             # washer | dryer | dishwasher | oven | microwave
 name: Waschmaschine
 status_entity: binary_sensor.washing_in_progress   # PFLICHT
+door_entity: binary_sensor.washing_machine_door    # optional, für die 3D-Türdarstellung
 plug_entity: switch.washing_machine_plug           # Steckdosen-Button, Tippen schaltet um
 notify_entity: automation.washing_finished         # Benachrichtigungs-Button, Tippen schaltet um
 image_tap_action:                                  # Tippen auf die Illustration (optional)
@@ -121,11 +122,13 @@ confirm_plug_off: true                             # Zeigt ein Bestätigungs-Pop
 currency: "€"
 language: de                                       # auto / de / en / ru / fr / nl / pt / el (auto = HA-Sprache folgen)
 theme: auto                                        # auto / light / dark / ha
+appliance_style: classic                           # classic / siemens_white / siemens_steel / siemens_3d
 ```
 
 | Option | Pflicht | Standard | Beschreibung |
 |---|---|---|---|
 | `status_entity` | **ja** | – | Entity, deren Zustand einen laufenden Durchgang kennzeichnet. Ein Template-`binary_sensor` auf Leistung oder Strom der Steckdose eignet sich am besten. Textzustände (`washing`, `schleudern`, …) werden über `running_states` erkannt. |
+| `door_entity` | nein | – | Türsensor für die `siemens_3d`-Darstellung im Standardmodus. Akzeptiert `open`/`closed`/`locked` oder `on`/`off`. |
 | `appliance_type` | nein | `washer` | Optik + Texte: `washer`, `dryer` (Alias `tumbler`), `dishwasher`, `oven` oder `microwave`. |
 | `name` | nein | übersetzt | Titel der Karte (Default hängt von `appliance_type` ab). |
 | `plug_entity` | nein | – | Schalter der Steckdose. Erscheint als Button in der Kopfzeile, Tippen schaltet um. |
@@ -148,6 +151,7 @@ theme: auto                                        # auto / light / dark / ha
 | `confirm_plug_off` | nein | true | Zeigt ein Bestätigungs-Popup an, bevor die `plug_entity` ausgeschaltet wird. |
 | `language` | nein | `auto` | `auto`, `de`, `en`, `ru`, `fr`, `nl`, `pt` oder `el`. |
 | `theme` | nein | `auto` | `auto`, `light` und `dark` verwenden das eigene Styling der Karte. `ha` übernimmt stattdessen die Farben deines Home Assistant-Themes. |
+| `appliance_style` | nein | `classic` | Geräteoptik: `classic`, `siemens_white`, `siemens_steel` (Waschmaschine und Geschirrspüler) oder `siemens_3d` (alle fünf Gerätetypen). Unabhängig vom Karten-Theme. |
 
 ## 🧺 Gerätetypen
 
@@ -169,6 +173,16 @@ Das Gerät selbst meldet nichts – alles wird aus einer Steckdose mit Leistungs
 - eine kleine Automatisierung speichert den Start des Durchgangs in `input_datetime` und schreibt am Ende Dauer, Verbrauch und Kosten in `input_number`-Helfer, die die Karte im Bereich „Letzter Durchgang“ anzeigt.
 
 Das fertige Package, das all das anlegt, wird oben in Schritt 2 installiert.
+
+## 🏠 Home Connect
+
+Im visuellen Editor `Home Connect` und das Gerät auswählen. Alternativ lassen sich die Entitäten [manuell konfigurieren](README.md#-home-connect-mode). Für die Programmauswahl wird die Select-Entität **Ausgewähltes Programm** benötigt; **Aktives Programm** startet dagegen das Programm. Nach der Auswahl bleibt das Fenster offen, bis du auf Start drückst oder es schließt.
+
+Pause, Fortsetzen und Stop erscheinen nur, wenn das Gerät die jeweilige Button-Entität bereitstellt. Stop bricht das Programm nach einer Bestätigung ab. Im Optionsmenü lässt sich die zugehörige Home-Connect-Integration neu laden. Dafür sind Administratorrechte nötig; dabei können vorübergehend alle Geräte dieser Integration ausfallen. Ein sofortiger aktualisierter Fernstartstatus ist nicht garantiert.
+
+Bei gemeldeter offener Tür wird die Geräteöffnung teilweise verdeckt dargestellt; während des Betriebs bleibt die ursprüngliche Animation sichtbar. Lange Programmnamen werden vollständig umgebrochen. Die Geräteoptik ist im Editor oder über `appliance_style` wählbar.
+
+Für die perspektivische Darstellung `appliance_style: siemens_3d` auswählen. Im Standardmodus wird der optionale Türsensor über `door_entity` konfiguriert; im Home-Connect-Modus über die Geräteerkennung oder `home_connect.<appliance_type>.door_entity`. Während des Betriebs wird die offene Tür ausgeblendet. Die 3D-Optik ist eine vereinfachte SVG-Interpretation, kein fotorealistisches Bild.
 
 ## 🔌 Verwendung mit einem smarten Gerät
 

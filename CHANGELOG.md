@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- Keep the program selector open after selecting a program; provide available
+  pause, resume and confirmed stop controls, and an integration reload in options.
+- Add partial open-door illustrations and optional Siemens-inspired white and
+  stainless-steel appliance styles, without restarting running animations.
+- Add an optional perspective-inspired `siemens_3d` style for all five appliance
+  types, with door sensors also supported in standard mode.
+- Wrap long program names and split Home Connect identifiers into readable words.
 - Keep the original running animations intact while updating Home Connect door
   visuals and i-Dos levels independently. Unknown door and fill states are not
   displayed as closed or empty.

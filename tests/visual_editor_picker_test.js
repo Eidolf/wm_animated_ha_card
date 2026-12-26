@@ -72,6 +72,12 @@ assert(modeSection, 'Operating Mode section must exist');
 const deviceField = modeSection.fields.find(f => f.key === 'device_id');
 assert(deviceField, 'device_id field must exist in Operating Mode section');
 assert.strictEqual(deviceField.selector.device.integration, 'home_connect', 'device selector must filter by home_connect integration');
+const fields = sections.flatMap(section => section.fields);
+const styleField = fields.find(field => field.key === 'appliance_style');
+assert(styleField.selector.select.options.some(option => option.value === 'siemens_3d'));
+const doorField = fields.find(field => field.key === 'door_entity');
+assert(doorField.visibleWhen({ mode: 'standard' }));
+assert(!doorField.visibleWhen({ mode: 'home_connect' }));
 console.log('  ✔ Visual editor schema has device_id selector for home_connect');
 
 // --------------------------------------------------

@@ -183,6 +183,9 @@ function runTests() {
         // Unknown program not in any map
         const result = translateAs('en', 'SuperFreshPlus');
         assert.strictEqual(result, 'Super Fresh Plus', `CamelCase fallback: expected "Super Fresh Plus", got "${result}"`);
+        assert.strictEqual(translateAs('de', 'laundry_care_washer_program_easy_care'), 'Pflegeleicht');
+        assert.strictEqual(translateAs('de', 'WäscheSchonProgrammExtra'), 'Wäsche Schon Programm Extra');
+        assert.strictEqual(translateAs('en', 'dishcare_dishwasher_program_super_silent_extra'), 'super silent extra');
         console.log('  ✔ _translateProgram CamelCase fallback works for unknown programs');
     }
 
