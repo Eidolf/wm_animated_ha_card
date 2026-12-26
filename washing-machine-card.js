@@ -7,9 +7,9 @@
  *
  * https://github.com/sionetta/wm_animated_ha_card
  * License: MIT
- * Version: 1.4.0
+ * Version: 1.5.0
  *
- * UI languages: en, ru, de, fr (auto-detected from Home Assistant, or set `language:`).
+ * UI languages: en, ru, de, fr, nl, pt, el (auto-detected from Home Assistant, or set `language:`).
  * Appliances: washer, dryer, dishwasher, oven, microwave (`appliance_type:`).
  * Theme: follows the Home Assistant theme automatically (`theme: auto | light | dark`),
  * or `theme: ha` to adopt the colours of your active Home Assistant theme.
@@ -17,7 +17,7 @@
  * Install:
  *   1. Copy to /config/www/washing-machine-card.js
  *   2. Add a dashboard resource:
- *        url: /local/washing-machine-card.js?v=5
+ *        url: /local/washing-machine-card.js?v=7
  *        type: module
  *   3. Add the card — full example at the bottom of this file.
  *
@@ -39,6 +39,7 @@ class WashingMachineCard extends HTMLElement {
             state_delayed: "Delayed start", state_error: "Error", state_action_required: "Action required",
             ring_running: "ELAPSED", ring_remaining: "REMAINING", ring_idle: "IDLE", ring_off: "OFF",
             ring_ready: "READY", ring_paused: "PAUSED",
+            badge_standby: "STANDBY", state_standby: "Standby", ring_standby: "STANDBY",
             power: "Current power", current: "Current draw",
             last_cycle: "LAST CYCLE", start: "START", duration: "DURATION",
             energy: "ENERGY", cost: "COST",
@@ -124,6 +125,10 @@ class WashingMachineCard extends HTMLElement {
                 MachineCaredw: "Machine Care",
                 Kurz60dw: "Short 60",
             },
+            running_states: [
+                "washing", "running", "run", "wash", "spin", "rinse", "drying", "dry", "tumble",
+                "baking", "bake", "cooking", "cook", "heating", "heat", "microwave", "oven",
+            ],
         },
         ru: {
             name: "Стиральная машина",
@@ -135,6 +140,7 @@ class WashingMachineCard extends HTMLElement {
             state_delayed: "Отложенный старт", state_error: "Ошибка", state_action_required: "Требуется действие",
             ring_running: "ПРОШЛО", ring_remaining: "ОСТАЛОСЬ", ring_idle: "ОЖИДАНИЕ", ring_off: "ВЫКЛ",
             ring_ready: "ГОТОВО", ring_paused: "ПАУЗА",
+            badge_standby: "ОЖИДАНИЕ", state_standby: "Режим ожидания", ring_standby: "ОЖИДАНИЕ",
             power: "Текущая мощность", current: "Текущий ток",
             last_cycle: "ПОСЛЕДНИЙ ЦИКЛ", start: "СТАРТ", duration: "ДЛИТЕЛЬН.",
             energy: "РАСХОД", cost: "СТОИМОСТЬ",
@@ -218,6 +224,9 @@ class WashingMachineCard extends HTMLElement {
                 MachineCaredw: "Уход за машиной",
                 Kurz60dw: "Быстрая 60",
             },
+            running_states: [
+                "стирка", "отжим", "полоскание",
+            ],
         },
         de: {
             name: "Waschmaschine",
@@ -229,6 +238,7 @@ class WashingMachineCard extends HTMLElement {
             state_delayed: "Verzögerter Start", state_error: "Fehler", state_action_required: "Aktion erforderlich",
             ring_running: "VERGANGEN", ring_remaining: "VERBLEIBEND", ring_idle: "BEREIT", ring_off: "AUS",
             ring_ready: "BEREIT", ring_paused: "PAUSE",
+            badge_standby: "STANDBY", state_standby: "Standby", ring_standby: "STANDBY",
             power: "Aktuelle Leistung", current: "Stromaufnahme",
             last_cycle: "LETZTER DURCHGANG", start: "START", duration: "DAUER",
             energy: "VERBRAUCH", cost: "KOSTEN",
@@ -312,17 +322,22 @@ class WashingMachineCard extends HTMLElement {
                 MachineCaredw: "Maschinenpflege",
                 Kurz60dw: "Kurz 60",
             },
+            running_states: [
+                "waschen", "läuft", "schleudern", "spülen", "trocknen",
+                "backen", "heizen", "erwärmen",
+            ],
         },
         fr: {
             name: "Lave-linge",
-            badge_running: "EN MARCHE", badge_idle: "EN PAUSE", badge_off: "ÉTEINT", badge_nodata: "PAS DE DONNÉES",
+            badge_running: "EN MARCHE", badge_idle: "EN VEILLE", badge_off: "ÉTEINT", badge_nodata: "PAS DE DONNÉES",
             badge_finished: "TERMINÉ", badge_paused: "EN PAUSE", badge_ready: "PRÊT",
             badge_delayed: "DIFFÉRÉ", badge_error: "ERREUR", badge_action_required: "ACTION REQ.",
-            state_running: "Lavage en cours", state_idle: "En pause", state_off: "Éteint", state_nodata: "Pas de données",
+            state_running: "Lavage en cours", state_idle: "En veille", state_off: "Éteint", state_nodata: "Pas de données",
             state_finished: "Terminé", state_paused: "En pause", state_ready: "Prêt",
             state_delayed: "Départ différé", state_error: "Erreur", state_action_required: "Action requise",
-            ring_running: "ÉCOULÉ", ring_remaining: "RESTANT", ring_idle: "PAUSE", ring_off: "ÉTEINT",
+            ring_running: "ÉCOULÉ", ring_remaining: "RESTANT", ring_idle: "VEILLE", ring_off: "ÉTEINT",
             ring_ready: "PRÊT", ring_paused: "PAUSE",
+            badge_standby: "EN VEILLE", state_standby: "En veille", ring_standby: "VEILLE",
             power: "Puissance actuelle", current: "Courant instantané",
             last_cycle: "DERNIER CYCLE", start: "DÉPART", duration: "DURÉE",
             energy: "ÉNERGIE", cost: "COÛT",
@@ -406,6 +421,85 @@ class WashingMachineCard extends HTMLElement {
                 MachineCaredw: "Entretien machine",
                 Kurz60dw: "Court 60",
             },
+            running_states: [
+                "lavage", "en cours", "essorage", "rincage", "rinçage",
+                "cuisson", "chauffage", "réchauffage", "rechauffage", "séchage", "sechage",
+            ],
+        },
+        nl: {
+            name: "Wasmachine",
+            badge_running: "BEZIG", badge_idle: "INACTIEF", badge_paused: "GEPAUZEERD", badge_off: "UIT", badge_standby: "STAND-BY", badge_nodata: "GEEN DATA",
+            state_running: "Wast", state_idle: "Inactief", state_paused: "Gepauzeerd", state_off: "Uit", state_standby: "Stand-by", state_nodata: "Geen data",
+            ring_running: "VERSTREKEN", ring_idle: "INACTIEF", ring_paused: "GEPAUZEERD", ring_off: "UIT", ring_standby: "STAND-BY", ring_remaining: "RESTEREND",
+            power: "Huidig vermogen", current: "Huidig verbruik",
+            last_cycle: "LAATSTE CYCLUS", start: "START", duration: "DUUR",
+            energy: "ENERGIE", cost: "KOSTEN",
+            min: "min", kwh: "kWh", kw: "kW",
+            today: "Vandaag", yesterday: "Gisteren",
+            tip_notify: "Melding bij voltooiing", tip_plug: "Stekker apparaat", tip_history: "Geschiedenis",
+            confirm_plug_off: "Stekker uitschakelen? Dit kan de huidige cyclus onderbreken.",
+            types: {
+                washer: { name: "Wasmachine", state_running: "Wast" },
+                dryer: { name: "Droger", state_running: "Droogt" },
+                dishwasher: { name: "Vaatwasser", state_running: "Wast af" },
+                oven: { name: "Oven", state_running: "Bakt" },
+                microwave: { name: "Magnetron", state_running: "Verwarmt" },
+            },
+            running_states: [
+                "wassen", "bezig", "centrifugeren", "spoelen", "drogen",
+                "bakken", "verwarmen",
+            ],
+        },
+        pt: {
+            name: "Máquina de lavar",
+            badge_running: "EM ANDAMENTO", badge_idle: "EM ESPERA", badge_paused: "EM PAUSA", badge_off: "DESLIGADO", badge_standby: "EM ESPERA", badge_nodata: "SEM DADOS",
+            state_running: "Lavando", state_idle: "Em espera", state_paused: "Em pausa", state_off: "Desligado", state_standby: "Em espera", state_nodata: "Sem dados",
+            ring_running: "DECORRIDO", ring_idle: "EM ESPERA", ring_paused: "EM PAUSA", ring_off: "DESLIGADO", ring_standby: "EM ESPERA", ring_remaining: "RESTANTE",
+            power: "Potência atual", current: "Corrente atual",
+            last_cycle: "ÚLTIMO CICLO", start: "INÍCIO", duration: "DURAÇÃO",
+            energy: "ENERGIA", cost: "CUSTO",
+            min: "min", kwh: "kWh", kw: "kW",
+            today: "Hoje", yesterday: "Ontem",
+            tip_notify: "Notificação de conclusão", tip_plug: "Tomada da máquina", tip_history: "Histórico",
+            confirm_plug_off: "Desligar a tomada? Isso pode interromper o ciclo atual.",
+            types: {
+                washer: { name: "Máquina de lavar", state_running: "Lavando" },
+                dryer: { name: "Secadora", state_running: "Secando" },
+                dishwasher: { name: "Lava-louças", state_running: "Lavando louças" },
+                oven: { name: "Forno", state_running: "Assando" },
+                microwave: { name: "Micro-ondas", state_running: "Aquecendo" },
+            },
+            running_states: [
+                "lavando", "lavagem", "lavagem longa", "lavagem normal", "lavagem curta", "em andamento", "rodando",
+                "centrifugação", "centrifugacao", "centrifugando", "enxágue", "enxague", "enxaguando", "enxaguar",
+                "secando", "secagem", "secar",
+                "assando", "assar", "cozinhando", "cozinhar", "aquecendo", "aquecer", "micro-ondas", "forno",
+            ],
+        },
+        el: {
+            name: "Πλυντήριο ρούχων",
+            badge_running: "ΣΕ ΛΕΙΤΟΥΡΓΙΑ", badge_idle: "ΑΝΑΜΟΝΗ", badge_paused: "ΠΑΥΣΗ", badge_off: "ΕΚΤΟΣ", badge_standby: "ΑΝΑΜΟΝΗ", badge_nodata: "ΧΩΡΙΣ ΔΕΔΟΜΕΝΑ",
+            state_running: "Πλύση", state_idle: "Αναμονή", state_paused: "Σε παύση", state_off: "Εκτός λειτουργίας", state_standby: "Κατάσταση αναμονής", state_nodata: "Χωρίς δεδομένα",
+            ring_running: "ΠΑΡΗΛΘΕ", ring_idle: "ΑΝΑΜΟΝΗ", ring_paused: "ΠΑΥΣΗ", ring_off: "ΕΚΤΟΣ", ring_standby: "ΑΝΑΜΟΝΗ", ring_remaining: "ΑΠΟΜΕΝΕΙ",
+            power: "Τρέχουσα ισχύς", current: "Τρέχον ρεύμα",
+            last_cycle: "ΤΕΛΕΥΤΑΙΟΣ ΚΥΚΛΟΣ", start: "ΕΝΑΡΞΗ", duration: "ΔΙΑΡΚΕΙΑ",
+            energy: "ΕΝΕΡΓΕΙΑ", cost: "ΚΟΣΤΟΣ",
+            min: "λεπ.", kwh: "kWh", kw: "kW",
+            today: "Σήμερα", yesterday: "Χθες",
+            tip_notify: "Ειδοποίηση ολοκλήρωσης", tip_plug: "Πρίζα συσκευής", tip_history: "Ιστορικό",
+            confirm_plug_off: "Να απενεργοποιηθεί η πρίζα; Αυτό μπορεί να διακόψει τον τρέχοντα κύκλο.",
+            types: {
+                washer: { name: "Πλυντήριο ρούχων", state_running: "Πλύση" },
+                dryer: { name: "Στεγνωτήριο", state_running: "Στέγνωμα" },
+                dishwasher: { name: "Πλυντήριο πιάτων", state_running: "Πλύσιμο πιάτων" },
+                oven: { name: "Φούρνος", state_running: "Ψήσιμο" },
+                microwave: { name: "Φούρνος μικροκυμάτων", state_running: "Ζέσταμα" },
+            },
+            running_states: [
+                "πλύση", "πλυση", "πλύσιμο", "πλυσιμο", "ξέβγαλμα", "ξεβγαλμα", "στύψιμο", "στυψιμο",
+                "στέγνωμα", "στεγνωμα", "σε λειτουργία", "σε λειτουργια",
+                "ψήσιμο", "ψησιμο", "μαγείρεμα", "μαγειρεμα", "ζέσταμα", "ζεσταμα",
+            ],
         },
     };
 
@@ -414,28 +508,20 @@ class WashingMachineCard extends HTMLElement {
         language: "auto",
         theme: "auto",
         currency: "€",
-		running_states: [
-			// English
-			"washing", "running", "run", "wash", "on", "spin", "rinse",
-			"drying", "dry", "tumble",
-			"baking", "bake", "cooking", "cook", "heating", "heat", "microwave", "oven",
-			// Russian
-			"стирка", "отжим", "полоскание",
-			// German
-			"waschen", "läuft", "schleudern", "spülen", "trocknen",
-			"backen", "heizen", "erwärmen",
-			// French
-			"lavage", "en cours", "essorage", "rincage", "rinçage",
-			"cuisson", "chauffage",
-		],
         power_threshold: 10,
         power_max: 2500,
         hide_status_panel: false,
+        show_raw_status: false,
         confirm_plug_off: true,
         duration_format: "minutes",
         mode: "standard",
         home_connect: null,
     };
+
+    static get DEFAULT_RUNNING_STATES() {
+        return Object.values(WashingMachineCard.STRINGS).flatMap(
+            (lang) => lang.running_states || []);
+    }
 
     static normalizeType(value) {
         const raw = String(value || "washer").toLowerCase().trim();
@@ -463,6 +549,19 @@ class WashingMachineCard extends HTMLElement {
         return "en";
     }
 
+    static isBooleanStatusEntity(entityId) {
+        const domain = String(entityId || "").split(".")[0];
+        return domain === "input_boolean" || domain === "binary_sensor";
+    }
+
+    static capitalize(value, locale) {
+        const str = String(value ?? "");
+        if (!str)
+            return str;
+        const [first, ...rest] = str;
+        return first.toLocaleUpperCase(locale) + rest.join("");
+    }
+
     static languageDisplayName(code) {
         try {
             const dn = new Intl.DisplayNames([code], {
@@ -470,7 +569,7 @@ class WashingMachineCard extends HTMLElement {
             });
             const name = dn.of(code);
             if (name)
-                return name.charAt(0).toUpperCase() + name.slice(1);
+                return WashingMachineCard.capitalize(name);
         } catch (e) {
             // Intl.DisplayNames unsupported, or code not recognized — fall through.
         }
@@ -713,11 +812,13 @@ class WashingMachineCard extends HTMLElement {
 
         this._config = {
             ...WashingMachineCard.DEFAULTS,
+            running_states: WashingMachineCard.DEFAULT_RUNNING_STATES,
             ...config,
             appliance_type: WashingMachineCard.normalizeType(config.appliance_type),
         };
         this._uid = `a${Math.random().toString(36).slice(2, 9)}`;
         this._built = false;
+        this._idosPanelMarkup = null;
     }
 
     set hass(hass) {
@@ -895,6 +996,7 @@ class WashingMachineCard extends HTMLElement {
         const base = S[lang];
         const typeStrings = base.types?.[this._applianceType] || {};
         return {
+            ...S.en,
             ...base,
             ...typeStrings,
             locale: this._hass?.locale?.language || lang
@@ -1171,7 +1273,10 @@ class WashingMachineCard extends HTMLElement {
     _getDoorState() {
         const door = this._hcEntity("door_entity");
         if (!door) return null;
-        return door.state === "on" ? "open" : "closed";
+        const state = String(door.state).toLowerCase();
+        if (state === "on" || state === "open") return "open";
+        if (state === "off" || state === "closed") return "closed";
+        return null;
     }
 
     /**
@@ -1275,15 +1380,7 @@ class WashingMachineCard extends HTMLElement {
         const mode = this._getMode();
 
         if (mode === "standard") {
-            if (this._isRunning())
-                return "running";
-            const c = this._config;
-            if (c.power_entity) {
-                const p = parseFloat(this._st(c.power_entity)?.state);
-                if (!isNaN(p) && p >= 1)
-                    return "idle";
-            }
-            return "off";
+            return this._applianceState();
         }
 
         // Home Connect mode
@@ -1307,28 +1404,44 @@ class WashingMachineCard extends HTMLElement {
         return "idle";
     }
 
+    _cycleIsActive() {
+        const c = this._config;
+        const status = this._st(c.status_entity);
+        const state = status ? String(status.state).toLowerCase() : "";
+        const byStatus = !!status && c.running_states.some((k) => String(k).toLowerCase() === state);
+        const byBinaryOn = state === "on";
+        return byStatus || byBinaryOn;
+    }
+
     _isRunning() {
-        const mode = this._getMode();
-
-        if (mode === "standard") {
-            const c = this._config;
-            const status = this._st(c.status_entity);
-            const byStatus =
-                status && c.running_states.includes(String(status.state).toLowerCase());
-            let byPower = false;
-            if (c.power_entity) {
-                const p = parseFloat(this._st(c.power_entity)?.state);
-                byPower = !isNaN(p) && p > c.power_threshold;
-            }
-            return byStatus || byPower;
-        }
-
-        // Home Connect mode
-        return this._computeApplianceState() === "running";
+        if (this._isHomeConnectMode())
+            return this._computeApplianceState() === "running";
+        const c = this._config;
+        const cycleIsActive = this._cycleIsActive();
+        // Without a power sensor, the status entity is the only source of truth.
+        if (!c.power_entity)
+            return cycleIsActive;
+        // With a power sensor, RUNNING requires an active cycle and power consumption above the configured threshold.
+        const p = parseFloat(this._st(c.power_entity)?.state);
+        return cycleIsActive && !isNaN(p) && p > c.power_threshold;
     }
 
     _applianceState() {
-        return this._computeApplianceState();
+        if (this._isHomeConnectMode())
+            return this._computeApplianceState();
+        const c = this._config;
+        const cycleIsActive = this._cycleIsActive();
+        if (!c.power_entity)
+            return cycleIsActive ? "running" : "off";
+        const p = parseFloat(this._st(c.power_entity)?.state);
+        if (cycleIsActive)
+            return !isNaN(p) && p > c.power_threshold ? "running" : "paused";
+        // No active cycle, but the appliance still draws power: it was left on (standby).
+        // Opt-in via standby_threshold, so plugs that report a little noise when the appliance is off stay "off".
+        const standby = parseFloat(c.standby_threshold);
+        if (!isNaN(standby) && !isNaN(p) && p > standby)
+            return "standby";
+        return "off";
     }
 
     _parseDate(state) {
@@ -1342,9 +1455,9 @@ class WashingMachineCard extends HTMLElement {
       const tf = this._hass?.locale?.time_format; // "12" | "24" | "language" | "system"
       if (tf === "12") return true;
       if (tf === "24") return false;
-    
+
       const testLocale = tf === "system" ? undefined : this._t.locale;
-    
+
       return new Date(2023, 0, 1, 22, 0, 0)
         .toLocaleTimeString(testLocale)
         .includes("10");
@@ -1381,14 +1494,110 @@ class WashingMachineCard extends HTMLElement {
         return `${h}:${String(m).padStart(2, "0")}`;
     }
 
+    _remainingMinutes() {
+        const c = this._config;
+        if (!c.remaining_entity)
+            return null;
+        const entity = this._st(c.remaining_entity);
+        if (!entity)
+            return null;
+
+        const raw = String(entity.state ?? "").trim();
+        if (!raw || ["unknown", "unavailable", "none"].includes(raw.toLowerCase()))
+            return null;
+
+        // Time-only input_datetime represents the next occurrence of a clock time.
+        // Check the entity metadata first to avoid interpreting 14:30:00 as 14 hours 30 minutes.
+        if (c.remaining_entity.startsWith("input_datetime.") &&
+            entity.attributes?.has_date === false && entity.attributes?.has_time === true) {
+            const time = raw.match(/^([01]?\d|2[0-3]):([0-5]\d):([0-5]\d)$/);
+            if (!time)
+                return null;
+            const now = new Date();
+            const end = new Date(now);
+            end.setHours(Number(time[1]), Number(time[2]), Number(time[3]), 0);
+            if (end.getTime() <= now.getTime())
+                end.setDate(end.getDate() + 1);
+            return (end.getTime() - now.getTime()) / 60000;
+        }
+
+        // Duration strings: H:MM:SS or H:MM.
+        const hms = raw.match(/^(\d+):([0-5]\d)(?::([0-5]\d))?$/);
+        if (hms)
+            return Number(hms[1]) * 60 + Number(hms[2]) + Number(hms[3] || 0) / 60;
+
+        // Numeric durations: minutes by default, with standard HA unit conversion.
+        const numeric = Number(raw.replace(",", "."));
+        if (Number.isFinite(numeric)) {
+            const unit = String(entity.attributes?.unit_of_measurement || "").trim().toLowerCase();
+            if (["ms", "millisecond", "milliseconds"].includes(unit))
+                return Math.max(0, numeric / 60000);
+            if (["s", "sec", "secs", "second", "seconds"].includes(unit))
+                return Math.max(0, numeric / 60);
+            if (["h", "hr", "hrs", "hour", "hours"].includes(unit))
+                return Math.max(0, numeric * 60);
+            if (["d", "day", "days"].includes(unit))
+                return Math.max(0, numeric * 1440);
+            return Math.max(0, numeric);
+        }
+
+        // A timestamp is interpreted as the expected end time.
+        const end = this._parseDate(raw);
+        if (end)
+            return Math.max(0, (end.getTime() - Date.now()) / 60000);
+
+        return null;
+    }
+
+    _fmtRemaining(minutes) {
+        if (minutes === null || minutes === undefined || !Number.isFinite(minutes))
+            return null;
+        const total = Math.max(0, Math.ceil(minutes));
+        const h = Math.floor(total / 60);
+        const m = total % 60;
+        return `${h}:${String(m).padStart(2, "0")}`;
+    }
+
+    static NUMBER_SEPARATORS = {
+        comma_decimal: { group: ",", decimal: "." },
+        decimal_comma: { group: ".", decimal: "," },
+        space_comma: { group: " ", decimal: "," },
+    };
     _fmtNum(value, digits = 2) {
         const n = parseFloat(value);
         if (isNaN(n))
             return null;
-        let s = n.toFixed(digits);
-        if (digits > 0)
-            s = s.replace(/0+$/, "").replace(/\.$/, "");
-        return s.replace(".", this._t.decimal);
+        // Trim trailing zeros (e.g. 2.50 -> 2.5, 2.00 -> 2), same as before.
+        let trimmedDigits = '';
+        if (digits > 0) {
+            const stripped = n.toFixed(digits).replace(/0+$/, "").replace(/\.$/, "");
+            const dotIndex = stripped.indexOf(".");
+            trimmedDigits = dotIndex === -1 ? 0 : stripped.length - dotIndex - 1;
+        }
+        const numberFormat = this._hass?.locale?.number_format;
+        // "None": raw number, no thousands separator, dot as decimal point.
+        if (numberFormat === "none")
+            return n.toFixed(trimmedDigits);
+        // "System": defer entirely to the browser/OS locale.
+        if (numberFormat === "system") {
+            return new Intl.NumberFormat(undefined, {
+                minimumFractionDigits: trimmedDigits,
+                maximumFractionDigits: trimmedDigits,
+            }).format(n);
+        }
+        // comma_decimal / decimal_comma / space_comma: build the string from the separators the option name itself describes.
+        const separators = WashingMachineCard.NUMBER_SEPARATORS[numberFormat];
+        if (separators) {
+            const isNegative = n < 0;
+            const [intPart, decPart] = Math.abs(n).toFixed(trimmedDigits).split(".");
+            const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, separators.group);
+            return `${isNegative ? "-" : ""}${grouped}${decPart ? separators.decimal + decPart : ""}`;
+        }
+        // Default ("language", or unset): follow the interface's own language, untouched.
+        return new Intl.NumberFormat(this._hass?.locale?.language, {
+            minimumFractionDigits: trimmedDigits,
+            maximumFractionDigits: trimmedDigits,
+        }).format(n);
     }
 
     _fmtDuration(state) {
@@ -1417,6 +1626,24 @@ class WashingMachineCard extends HTMLElement {
             (c.last_wash_entity && this._parseDate(this._st(c.last_wash_entity)?.state)) ||
             (status && this._parseDate(status.last_changed)) ||
             null);
+    }
+
+    // Home Assistant's frontend performs standard card actions on a "hass-action" event,
+    // including navigate, url, more-info, toggle, perform-action and confirmation dialogs.
+    _handleImageTap() {
+        const c = this._config;
+        this.dispatchEvent(
+            new CustomEvent("hass-action", {
+                detail: {
+                    config: {
+                        entity: c.status_entity,
+                        tap_action: c.image_tap_action,
+                    },
+                    action: "tap",
+                },
+                bubbles: true,
+                composed: true,
+            }));
     }
 
     _moreInfo(entityId) {
@@ -2041,16 +2268,18 @@ class WashingMachineCard extends HTMLElement {
         const idos1Active = this._st(hc.idos1_active_entity)?.state === "on";
         const idos2Active = this._st(hc.idos2_active_entity)?.state === "on";
 
-        const level1 = idos1Level ? parseFloat(idos1Level) : 0;
-        const level2 = idos2Level ? parseFloat(idos2Level) : 0;
+        const parseLevel = (value) => {
+            const level = Number.parseFloat(value);
+            return Number.isFinite(level) ? Math.max(0, Math.min(100, level)) : null;
+        };
+        const level1 = parseLevel(idos1Level);
+        const level2 = parseLevel(idos2Level);
 
         // i-Dos 1 color (usually detergent - blue)
         const color1 = idos1Active ? "#4a90e2" : "#b0bac6";
-        const level1Height = (level1 / 100) * 10;
 
         // i-Dos 2 color (usually softener - green)
         const color2 = idos2Active ? "#52c490" : "#b0bac6";
-        const level2Height = (level2 / 100) * 10;
 
         return `
       <!-- i-Dos Panel Background -->
@@ -2062,13 +2291,13 @@ class WashingMachineCard extends HTMLElement {
       
       <!-- i-Dos 1 Container (left half) -->
       <rect x="91" y="9.5" width="30" height="5" rx="1.5" fill="#e5e9ef"/>
-      <rect x="91" y="${14.5 - level1Height * 0.05}" width="30" height="${level1Height * 0.05}" rx="1.5" fill="${color1}" opacity="0.85"/>
-      <text x="106" y="13" text-anchor="middle" font-size="5" fill="#666" font-weight="600">${Math.round(level1)}%</text>
+      <rect x="91" y="9.5" width="${30 * (level1 ?? 0) / 100}" height="5" rx="1.5" fill="${color1}" opacity="0.85"/>
+      <text x="106" y="13.5" text-anchor="middle" font-size="5" fill="#273447" font-weight="600">${level1 === null ? "—" : Math.round(level1) + "%"}</text>
       
       <!-- i-Dos 2 Container (right half) -->
       <rect x="126" y="9.5" width="30" height="5" rx="1.5" fill="#e5e9ef"/>
-      <rect x="126" y="${14.5 - level2Height * 0.05}" width="30" height="${level2Height * 0.05}" rx="1.5" fill="${color2}" opacity="0.85"/>
-      <text x="141" y="13" text-anchor="middle" font-size="5" fill="#666" font-weight="600">${Math.round(level2)}%</text>
+      <rect x="126" y="9.5" width="${30 * (level2 ?? 0) / 100}" height="5" rx="1.5" fill="${color2}" opacity="0.85"/>
+      <text x="141" y="13.5" text-anchor="middle" font-size="5" fill="#273447" font-weight="600">${level2 === null ? "—" : Math.round(level2) + "%"}</text>
       
       <!-- Active indicators -->
       ${idos1Active ? `<circle cx="106" cy="10.5" r="0.8" fill="${color1}"/>` : ''}
@@ -2256,7 +2485,7 @@ class WashingMachineCard extends HTMLElement {
         </defs>
         ${this._svgChassis(u, {
             topPanel: `
-      ${this._renderIDosPanel()}
+      <g id="hcIdosPanel">${this._renderIDosPanel()}</g>
       <rect x="88" y="18" width="70" height="18" rx="9" fill="#0d1526"/>
       <text id="dispTime" x="116" y="31" text-anchor="middle"
             font-family="ui-monospace, 'SF Mono', Consolas, monospace"
@@ -2284,6 +2513,16 @@ class WashingMachineCard extends HTMLElement {
           <circle cx="110" cy="128" r="53" fill="none" stroke="#2f80ed" stroke-width="5.5"
                   stroke-linecap="round" stroke-dasharray="104 62.5" opacity=".95"/>
         </g>
+        ${isHc ? `
+        <g class="hc-door-visual" aria-hidden="true" pointer-events="none">
+          <circle cx="110" cy="128" r="47" fill="#bac7d5"/>
+          <circle cx="110" cy="128" r="40" fill="#273b56"/>
+          <circle cx="110" cy="128" r="33" fill="none" stroke="#8fa3b8" stroke-width="2"/>
+          <g class="hc-washer-door">
+            <ellipse cx="70" cy="128" rx="14" ry="53" fill="#e3e9f0" stroke="#aab8c8" stroke-width="3"/>
+            <ellipse cx="70" cy="128" rx="8" ry="38" fill="#68809c" stroke="#d7e1eb" stroke-width="2"/>
+          </g>
+        </g>` : ''}
 
         ${isHc ? `
           <!-- Home Connect Interactive Overlays - Waschmaschine 3 Felder -->
@@ -2477,6 +2716,12 @@ class WashingMachineCard extends HTMLElement {
               stroke="#2f80ed" stroke-width="4" stroke-linecap="round"
               stroke-dasharray="90 70" opacity=".9"/>
         <rect x="78" y="188" width="64" height="7" rx="3.5" fill="#cfd7e0" stroke="#b4bec9" stroke-width="1"/>
+        ${isHc ? `
+        <g class="hc-door-visual" aria-hidden="true" pointer-events="none">
+          <rect x="56" y="60" width="108" height="120" rx="8" fill="#263a52" stroke="#91a2b5" stroke-width="3"/>
+          <path d="M66 103h88 M66 138h88" stroke="#acbac9" stroke-width="4" stroke-linecap="round"/>
+          <path d="M53 181h114l-9 24H62z" fill="#e3e9f0" stroke="#aab8c8" stroke-width="2"/>
+        </g>` : ''}
 
         ${isHc ? `
           <!-- Home Connect Interactive Overlays - Geschirrspüler 2 Felder -->
@@ -2829,6 +3074,8 @@ class WashingMachineCard extends HTMLElement {
 
         .hero { display: flex; justify-content: center; padding: 14px 0 6px; }
         .machine { width: 210px; max-width: 62%; filter: brightness(var(--wm-appliance-dim)); }
+        .machine.tappable { cursor: pointer; outline: none; }
+        .machine.tappable:focus-visible { outline: 2px solid var(--wm-accent); outline-offset: 4px; border-radius: 14px; }
 
         .laundry, .drum, .arcs {
           transform-box: view-box;
@@ -2969,8 +3216,11 @@ class WashingMachineCard extends HTMLElement {
           .running .mw-glow, .running .mw-wave, .running .mw-rim,
           .running .mw-mug, .running .mw-frame, .running .mw-dots,
           .running .badge .b-dot, .running .ring-anim { animation: none; }
-          .door-group { transition: none !important; }
+          .door-group, .hc-door-visual { transition: none !important; }
         }
+
+        .hc-door-visual { opacity: 0; transition: opacity .3s ease; }
+        .door-open .hc-door-visual { opacity: 1; }
 
         .door-group {
           transform-box: view-box;
@@ -3001,7 +3251,7 @@ class WashingMachineCard extends HTMLElement {
           box-shadow: var(--wm-panel-shadow);
         }
         .status-panel { display: flex; align-items: center; gap: 16px; }
-        .ring-box { position: relative; width: 96px; height: 96px; flex-shrink: 0; cursor: pointer; }
+        .ring-box { position: relative; width: 96px; height: 96px; flex-shrink: 0; }
         .ring-box svg { width: 100%; height: 100%; }
         .ring-track { stroke: var(--wm-ring-track); }
         .ring-arc   { stroke: var(--wm-accent); stroke-linecap: round; }
@@ -3068,8 +3318,11 @@ class WashingMachineCard extends HTMLElement {
           margin-bottom: 10px;
         }
         .lc-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
-        .lc-item { padding: 0 12px; border-left: 1px solid var(--wm-divider); min-width: 0; cursor: pointer; }
-        .lc-item:first-child { border-left: none; padding-left: 0; }
+        .lc-item { padding: 0 12px 0 0; min-width: 0; cursor: pointer; }
+        .lc-item:not(.hidden) ~ .lc-item:not(.hidden) {
+          border-left: 1px solid var(--wm-divider);
+          padding-left: 12px;
+        }
         .lc-label { font-size: 10px; font-weight: 700; letter-spacing: .8px; color: var(--wm-label); }
         .lc-value { font-size: 14.5px; font-weight: 800; margin-top: 5px; overflow-wrap: break-word; }
         .lc-unit { font-size: 11px; font-weight: 700; color: var(--wm-accent); }
@@ -3517,10 +3770,10 @@ class WashingMachineCard extends HTMLElement {
             <div class="h-btn hidden" id="notifyBtn" title="${t.tip_notify}">
               <ha-icon icon="mdi:bell-ring-outline"></ha-icon>
             </div>
-            <div class="h-btn hidden" id="plugBtn" title="${t.tip_plug}">
+            <div class="h-btn hidden" id="plugBtn">
               <ha-icon icon="mdi:power-socket-eu"></ha-icon>
             </div>
-            <div class="h-btn" id="chartBtn" title="${t.tip_history}">
+            <div class="h-btn" id="chartBtn">
               <ha-icon icon="mdi:chart-bar"></ha-icon>
             </div>
           </div>
@@ -3570,22 +3823,22 @@ class WashingMachineCard extends HTMLElement {
           </div>
 
           <div class="panel hidden" id="lastCycle">
-            <div class="lc-title">${t.last_cycle}</div>
+            <div class="lc-title" id="lcTitle"></div>
             <div class="lc-grid">
               <div class="lc-item hidden" id="lcStart">
-                <div class="lc-label">${t.start}</div>
+                <div class="lc-label" id="lcStartLabel"></div>
                 <div class="lc-value" id="lcStartV">—</div>
               </div>
               <div class="lc-item hidden" id="lcDuration">
-                <div class="lc-label">${t.duration}</div>
+                <div class="lc-label" id="lcDurationLabel"></div>
                 <div class="lc-value" id="lcDurationV">—</div>
               </div>
               <div class="lc-item hidden" id="lcEnergy">
-                <div class="lc-label">${t.energy}</div>
+                <div class="lc-label" id="lcEnergyLabel"></div>
                 <div class="lc-value" id="lcEnergyV">—</div>
               </div>
               <div class="lc-item hidden" id="lcCost">
-                <div class="lc-label">${t.cost}</div>
+                <div class="lc-label" id="lcCostLabel"></div>
                 <div class="lc-value" id="lcCostV">—</div>
               </div>
             </div>
@@ -3618,7 +3871,6 @@ class WashingMachineCard extends HTMLElement {
 
         const mi = (ent) => () => this._moreInfo(ent);
         this._el("chartBtn").addEventListener("click", mi(c.power_entity || c.status_entity));
-        this._el("ringBox").addEventListener("click", mi(c.last_wash_entity || c.status_entity));
         this._el("optionsBtn")?.addEventListener("click", () => this._openOptionsDialog());
         if (c.power_entity)
             this._el("powerValue").addEventListener("click", mi(c.power_entity));
@@ -3635,8 +3887,26 @@ class WashingMachineCard extends HTMLElement {
         if (c.cost_entity)
             this._el("lcCost").addEventListener("click", mi(c.cost_entity));
 
+        // #26: optional action when the appliance illustration is tapped.
+        // Unset (or action: none) keeps the illustration inert, as before.
+        const imageTap = c.image_tap_action;
+        if (imageTap && imageTap.action && imageTap.action !== "none") {
+            const machine = this._el("machine");
+            machine.classList.add("tappable");
+            machine.setAttribute("role", "button");
+            machine.setAttribute("tabindex", "0");
+            machine.addEventListener("click", () => this._handleImageTap());
+            machine.addEventListener("keydown", (ev) => {
+                if (ev.key === "Enter" || ev.key === " ") {
+                    ev.preventDefault();
+                    this._handleImageTap();
+                }
+            });
+        }
+
         this._built = true;
         this._attachSVGInteractions();
+        this._svgInteractionsAttached = true;
         this._observeWidth();
         const w0 = this.getBoundingClientRect().width;
         if (w0) {
@@ -4169,21 +4439,39 @@ class WashingMachineCard extends HTMLElement {
         const noData = !status || ["unknown", "unavailable"].includes(status.state);
         const applianceState = noData ? "nodata" : this._applianceState();
         const displayState = (applianceState === "off" && !c.power_entity) ? "idle" : applianceState;
-        this._el("badgeText").textContent = t[`badge_${displayState}`] || displayState.toUpperCase();
-        wrap.classList.toggle("state-idle", applianceState === "idle");
-        const active = applianceState === "running" || applianceState === "idle";
+        this._el("badgeText").textContent = t[`badge_${displayState}`];
+        const paused = applianceState === "paused";
+        wrap.classList.toggle("state-idle", applianceState === "idle" || paused);
+        const active = applianceState === "running" || applianceState === "idle" || paused;
         wrap.classList.toggle("idle", !active);
         const start = active ? this._startDate() : null;
         const clock = start ? this._fmtClock(start) : null;
-        this._el("dispTime").textContent = active ? (clock || "0:00") : "--:--";
+        const remainingMinutes = active ? this._remainingMinutes() : null;
+        const remainingClock = this._fmtRemaining(remainingMinutes);
+        const liveClock = remainingClock ?? clock;
+        this._el("dispTime").textContent = active ? (liveClock || "0:00") : "--:--";
         this._el("dispDot").setAttribute("fill", running ? "#22b263" : "#4a5871");
-        this._el("ringTime").textContent = active ? (clock || "…") : "—";
-        const ringState = displayState === "running" ? "running" : displayState === "idle" ? "idle" : "off";
-        this._el("ringLabel").textContent = t[`ring_${ringState}`] || ringState.toUpperCase();
+        this._el("ringTime").textContent = active ? (liveClock || "…") : "—";
+        const ringState = ["running", "idle", "paused", "standby"].includes(displayState) ? displayState : "off";
+        this._el("ringLabel").textContent = remainingClock !== null ? t.ring_remaining : t[`ring_${ringState}`];
         this._el("ringArc").style.display = active ? "" : "none";
-        this._el("stState").textContent = t[`state_${displayState}`] || displayState;
-        const hideStatus = !!c.hide_status_panel && !active;
+        if (c.show_raw_status && !WashingMachineCard.isBooleanStatusEntity(c.status_entity)) {
+            const rawState = status ? String(status.state) : "";
+            const capitalizedRaw = WashingMachineCard.capitalize(rawState, t.locale);
+            this._el("stState").textContent = noData ? t.state_nodata : capitalizedRaw;
+        } else {
+            this._el("stState").textContent = t[`state_${displayState}`];
+        }
+        const hideStatus = !!c.hide_status_panel && !active && applianceState !== "standby";
         this._el("statusPanel").classList.toggle("hidden", hideStatus);
+        this._el("notifyBtn").title = t.tip_notify;
+        this._el("plugBtn").title = t.tip_plug;
+        this._el("chartBtn").title = t.tip_history;
+        this._el("lcTitle").textContent = t.last_cycle;
+        this._el("lcStartLabel").textContent = t.start;
+        this._el("lcDurationLabel").textContent = t.duration;
+        this._el("lcEnergyLabel").textContent = t.energy;
+        this._el("lcCostLabel").textContent = t.cost;
 
         if (c.power_entity) {
             const ps = this._st(c.power_entity);
@@ -4266,9 +4554,9 @@ class WashingMachineCard extends HTMLElement {
         // Door state visualization
         const type = this._applianceType;
         const hc = c?.home_connect?.[type];
-        if (hc?.door_entity) {
-            const doorEntity = this._st(hc.door_entity);
-            const doorOpen = doorEntity?.state === "on" || doorEntity?.state === "open" || doorEntity?.state === "Open";
+        const doorState = this._getDoorState();
+        if (hc?.door_entity && doorState !== null) {
+            const doorOpen = doorState === "open";
             wrap.classList.toggle("door-open", doorOpen);
 
             // Update door status display
@@ -4290,10 +4578,20 @@ class WashingMachineCard extends HTMLElement {
                 }
             }
         } else {
+            wrap.classList.remove("door-open");
             // Hide door status if no door entity
             const doorStatusEl = this._el("doorStatus");
             if (doorStatusEl) {
                 doorStatusEl.classList.add("hidden");
+            }
+        }
+
+        const idosPanel = this._el("hcIdosPanel");
+        if (type === "washer" && idosPanel) {
+            const markup = this._renderIDosPanel();
+            if (this._idosPanelMarkup !== markup) {
+                idosPanel.innerHTML = markup;
+                this._idosPanelMarkup = markup;
             }
         }
 
@@ -4687,17 +4985,106 @@ if (!customElements.get("washing-machine-card")) {
 /**
  * Custom visual editor
  */
- 
+
+class KeywordsLangCache {
+    constructor() {
+        this._prefix = "wm-card-running-states-lang:";
+        this._memory = new Map();
+        this._storage = null;
+        try {
+            const probeKey = "__wm_card_storage_probe__";
+            window.localStorage.setItem(probeKey, "1");
+            window.localStorage.removeItem(probeKey);
+            this._storage = window.localStorage;
+        } catch (e) {
+            this._storage = null;
+        }
+    }
+    has(key) {
+        if (this._storage) {
+            try {
+                return this._storage.getItem(this._prefix + key) !== null;
+            } catch (e) {
+                // fall through to memory
+            }
+        }
+        return this._memory.has(key);
+    }
+    get(key) {
+        if (this._storage) {
+            try {
+                const v = this._storage.getItem(this._prefix + key);
+                return v === null ? undefined : v;
+            } catch (e) {
+                // fall through to memory
+            }
+        }
+        return this._memory.get(key);
+    }
+    set(key, value) {
+        if (this._storage) {
+            try {
+                this._storage.setItem(this._prefix + key, value);
+                return;
+            } catch (e) {
+                // fall through to memory
+            }
+        }
+        this._memory.set(key, value);
+    }
+    delete(key) {
+        if (this._storage) {
+            try {
+                this._storage.removeItem(this._prefix + key);
+                return;
+            } catch (e) {
+                // fall through to memory
+            }
+        }
+        this._memory.delete(key);
+    }
+    rename(oldKey, newKey) {
+        if (oldKey === newKey)
+            return;
+        if (!this.has(oldKey))
+            return;
+        const value = this.get(oldKey);
+        this.delete(oldKey);
+        if (!this.has(newKey))
+            this.set(newKey, value);
+    }
+}
+
 class WashingMachineCardEditor extends HTMLElement {
     static AUTO_LANGUAGE = "auto";
-    static _defaultName(config, hass) {
+    static _keywordsLangCache = new KeywordsLangCache();
+    static _keywordsCacheKey(config) {
+        return config?.status_entity || "";
+    }
+
+    static _resolveLanguage(config, hass) {
         const S = WashingMachineCard.STRINGS;
         const cfgLang = config?.language;
         const isAuto = !cfgLang || cfgLang === WashingMachineCardEditor.AUTO_LANGUAGE;
-        const lang = (!isAuto && S[cfgLang]) ? cfgLang : WashingMachineCard.detectLanguage(hass);
+        return (!isAuto && S[cfgLang]) ? cfgLang : WashingMachineCard.detectLanguage(hass);
+    }
+
+    static _defaultName(config, hass) {
+        const S = WashingMachineCard.STRINGS;
+        const lang = WashingMachineCardEditor._resolveLanguage(config, hass);
         const type = WashingMachineCard.normalizeType(config?.appliance_type);
         const base = S[lang] || S.en;
         return base.types?.[type]?.name || base.name;
+    }
+
+    static _defaultRunningStates(config, hass) {
+        const lang = WashingMachineCardEditor._resolveLanguage(config, hass);
+        return WashingMachineCardEditor._runningStatesForLang(lang);
+    }
+
+    static _runningStatesForLang(lang) {
+        const S = WashingMachineCard.STRINGS;
+        return (S[lang] || S.en).running_states || [];
     }
 
     constructor() {
@@ -4705,6 +5092,17 @@ class WashingMachineCardEditor extends HTMLElement {
         this._config = {};
         this._built = false;
         this._fieldEls = {};
+        this._fieldWraps = {};
+        this._focusedElements = new Set();
+        this._lastKnownLang = undefined;
+    }
+
+    _hasConfidentLanguageReading() {
+        const cfgLang = this._config?.language;
+        const isAuto = !cfgLang || cfgLang === WashingMachineCardEditor.AUTO_LANGUAGE;
+        if (!isAuto)
+            return true;
+        return !!(this._hass?.locale?.language || this._hass?.language);
     }
 
     setConfig(config) {
@@ -4889,6 +5287,25 @@ class WashingMachineCardEditor extends HTMLElement {
                         selector: {
                             boolean: {}
                         },
+                    }, {
+                        key: "show_raw_status",
+                        kind: "boolean",
+                        title: "Show raw status value",
+                        description: "Display the raw value of the status entity in the card's status panel.",
+                    default:
+                        D.show_raw_status,
+                        selector: {
+                            boolean: {}
+                        },
+                        visibleIf: (config) => {
+                            const entity = config?.status_entity;
+                            return !!entity && !WashingMachineCard.isBooleanStatusEntity(entity);
+                        },
+                    }, {
+                        key: "running_states",
+                        kind: "keywords",
+                        title: "Running State keywords",
+                        description: "Running State keywords determine when the card considers the appliance to be running. Built-in keywords for the selected language appear in blue. Add or remove keywords as needed.",
                     },
                 ],
             }, {
@@ -4904,6 +5321,16 @@ class WashingMachineCardEditor extends HTMLElement {
                             }
                         },
                     }, {
+                        key: "remaining_entity",
+                        kind: "entity",
+                        title: "Remaining time entity",
+                        description: "Optional. Accepts remaining minutes, an end timestamp, or H:MM:SS. When available it replaces elapsed time in the ring and appliance display.",
+                        selector: {
+                            entity: {
+                                domain: ["sensor", "input_number", "input_datetime"]
+                            }
+                        },
+                    }, {
                         key: "power_threshold",
                         kind: "number",
                         title: "Running threshold (W)",
@@ -4914,6 +5341,13 @@ class WashingMachineCardEditor extends HTMLElement {
                     default:
                         D.power_threshold,
                         min: 0,
+                    }, {
+                        key: "standby_threshold",
+                        kind: "number",
+                        title: "Standby threshold (W)",
+                        description: "Optional. When no cycle is running but power is above this value, the card shows Standby instead of Off. Leave empty to disable.",
+                        min: 0,
+                        step: "any",
                     }, {
                         key: "power_max",
                         kind: "number",
@@ -4964,6 +5398,16 @@ class WashingMachineCardEditor extends HTMLElement {
                         selector: {
                             entity: {}
                         },
+                    }, {
+                        key: "image_tap_action",
+                        kind: "action",
+                        title: "Tap on the appliance image",
+                        description: "Optional. Open a dashboard, a URL or more-info, or run an action when the illustration is tapped.",
+                        selector: {
+                            ui_action: {
+                                default_action: "none"
+                            }
+                        },
                     },
                 ],
             }, {
@@ -5005,7 +5449,7 @@ class WashingMachineCardEditor extends HTMLElement {
                         },
                         selector: {
                             entity: {
-                                domain: "input_number"
+                                domain: ["input_number", "sensor"]
                             }
                         },
                     }, {
@@ -5018,7 +5462,7 @@ class WashingMachineCardEditor extends HTMLElement {
                         },
                         selector: {
                             entity: {
-                                domain: "input_number"
+                                domain: ["input_number", "sensor"]
                             }
                         },
                     }, {
@@ -5058,19 +5502,17 @@ class WashingMachineCardEditor extends HTMLElement {
       <style>
         :host { display: block; }
         .wm-editor { display: flex; flex-direction: column; gap: 16px; padding: 4px 0 8px; }
-
         .wm-field { display: flex; flex-direction: column; gap: 6px; }
+        .wm-field.hidden { display: none !important; }
         .wm-field-title {
           font-size: 13px;
           font-weight: 500;
           color: var(--secondary-text-color, #6b7684);
           padding: 0 2px;
         }
-
         .wm-field-title--primary {
           color: var(--primary-text-color, #1c2733);
         }
-
         .wm-native-input {
           box-sizing: border-box;
           width: 100%;
@@ -5091,7 +5533,6 @@ class WashingMachineCardEditor extends HTMLElement {
           color: var(--secondary-text-color, #8a95a3);
           opacity: .75;
         }
-
         .wm-field--row {
           flex-direction: row;
           align-items: center;
@@ -5111,7 +5552,31 @@ class WashingMachineCardEditor extends HTMLElement {
           color: var(--secondary-text-color, #8a95a3);
         }
         .wm-field--row ha-selector { flex-shrink: 0; }
-
+        .wm-chips-box { display: flex; flex-direction: column; gap: 8px; }
+        .wm-chips {
+          display: flex; flex-wrap: wrap; gap: 6px;
+          min-height: 20px;
+        }
+        .wm-chip {
+          display: inline-flex; align-items: center; gap: 5px;
+          padding: 5px 6px 5px 11px; border-radius: 999px;
+          font-size: 12.5px; font-weight: 600; line-height: 1.3;
+          background: var(--secondary-background-color, #eef1f4);
+          color: var(--primary-text-color, #1c2733);
+          border: 1px solid var(--divider-color, #d8e0ea);
+        }
+        .wm-chip--default {
+          background: rgba(var(--rgb-primary-color, 47,128,237), .14);
+          border-color: rgba(var(--rgb-primary-color, 47,128,237), .35);
+          color: var(--primary-color, #2f80ed);
+        }
+        .wm-chip-remove {
+          display: flex; align-items: center; justify-content: center;
+          width: 16px; height: 16px; padding: 0; border: none; border-radius: 50%;
+          background: transparent; color: inherit; opacity: .65;
+          font-size: 13px; line-height: 1; cursor: pointer;
+        }
+        .wm-chip-remove:hover { opacity: 1; background: rgba(0,0,0,.08); }
         ha-expansion-panel { border-radius: 8px; }
         .wm-section-body { display: flex; flex-direction: column; gap: 16px; padding: 12px; }
         .wm-section-header { display: flex; align-items: center; gap: 8px; }
@@ -5163,6 +5628,7 @@ class WashingMachineCardEditor extends HTMLElement {
     _buildField(field) {
         const wrap = document.createElement("div");
         wrap.className = "wm-field" + (field.kind === "boolean" ? " wm-field--row" : "");
+        this._fieldWraps[field.key] = wrap;
 
         // Apply initial visibility
         if (field.visibleWhen && !field.visibleWhen(this._config)) {
@@ -5199,9 +5665,44 @@ class WashingMachineCardEditor extends HTMLElement {
         }
 
         const title = document.createElement("div");
-        title.className = "wm-field-title";
+        title.className = "wm-field-title" + (field.kind === "keywords" ? " wm-field-title--primary" : "");
         title.textContent = field.title;
         wrap.appendChild(title);
+
+        if (field.description) {
+            const desc = document.createElement("div");
+            desc.className = "wm-field-desc";
+            desc.textContent = field.description;
+            wrap.appendChild(desc);
+        }
+
+        if (field.kind === "keywords") {
+            const box = document.createElement("div");
+            box.className = "wm-chips-box";
+            const chipsRow = document.createElement("div");
+            chipsRow.className = "wm-chips";
+            box.appendChild(chipsRow);
+            const input = document.createElement("input");
+            input.className = "wm-native-input";
+            input.type = "text";
+            input.placeholder = "Type a keyword and press Enter";
+            input.addEventListener("keydown", (ev) => {
+                if (ev.key === "Enter") {
+                    ev.preventDefault();
+                    this._addKeyword(field, input.value);
+                    input.value = "";
+                }
+            });
+            input.addEventListener("focus", () => this._focusedElements.add(input));
+            input.addEventListener("blur", () => this._focusedElements.delete(input));
+            box.appendChild(input);
+            wrap.appendChild(box);
+            this._fieldEls[field.key] = {
+                chipsRow,
+                input
+            };
+            return wrap;
+        }
 
         if (field.kind === "text" || field.kind === "number") {
             const input = document.createElement("input");
@@ -5209,6 +5710,8 @@ class WashingMachineCardEditor extends HTMLElement {
             input.type = field.kind === "number" ? "number" : "text";
             if (field.kind === "number" && field.min !== undefined)
                 input.min = String(field.min);
+            if (field.kind === "number" && field.step !== undefined)
+                input.step = String(field.step);
             input.addEventListener("input", () => {
                 this._nativeValueChanged(field, input.value);
             });
@@ -5249,6 +5752,26 @@ class WashingMachineCardEditor extends HTMLElement {
                         wrapper.style.display = shouldBeVisible ? '' : 'none';
                     }
                 }
+                const wrap = this._fieldWraps[field.key];
+                if (wrap && typeof field.visibleIf === "function") {
+                    wrap.classList.toggle("hidden", !field.visibleIf(this._config));
+                }
+
+                if (field.kind === "keywords") {
+                    if (!this._focusedElements.has(el.input)) {
+                        if (this._hasConfidentLanguageReading()) {
+                            const lang = WashingMachineCardEditor._resolveLanguage(this._config, this._hass);
+                            this._migrateKeywordsOnLanguageChange(field, this._lastKnownLang);
+                            this._lastKnownLang = lang;
+                        }
+                        const raw = this._config[field.key];
+                        const words = Array.isArray(raw)
+                             ? raw
+                             : WashingMachineCardEditor._defaultRunningStates(this._config, this._hass);
+                        this._renderKeywordChips(field, el, words);
+                    }
+                    continue;
+                }
 
                 const isNative = field.kind === "text" || field.kind === "number";
                 if (!isNative)
@@ -5262,6 +5785,8 @@ class WashingMachineCardEditor extends HTMLElement {
                     if (field.key === "appliance_type")
                         v = WashingMachineCard.normalizeType(v);
                     el.value = v;
+                } else if (field.kind === "action") {
+                    el.value = hasValue ? raw : undefined;
                 } else {
                     el.value = hasValue ? raw : "";
                     const def = field.dynamicDefault
@@ -5283,7 +5808,104 @@ class WashingMachineCardEditor extends HTMLElement {
         }
         if (field.key === "appliance_type")
             v = WashingMachineCard.normalizeType(v);
+        if (field.kind === "action" && (!v || !v.action || v.action === "none"))
+            v = undefined;
+        const oldCacheKey = field.key === "status_entity"
+            ? WashingMachineCardEditor._keywordsCacheKey(this._config)
+            : null;
         this._commit(field, v);
+        if (oldCacheKey !== null) {
+            const newCacheKey = WashingMachineCardEditor._keywordsCacheKey(this._config);
+            WashingMachineCardEditor._keywordsLangCache.rename(oldCacheKey, newCacheKey);
+        }
+        this._syncValues();
+    }
+
+    // When the selected language changes, a previously-saved custom list is
+    // still anchored to the *old* language's defaults. Swap those out for the
+    // new language's defaults while keeping any keywords the user added that
+    // aren't part of the old language's built-in list.
+    _migrateKeywordsOnLanguageChange(field, oldLang) {
+        const lang = WashingMachineCardEditor._resolveLanguage(this._config, this._hass);
+        const raw = this._config[field.key];
+        const cache = WashingMachineCardEditor._keywordsLangCache;
+        const cacheKey = WashingMachineCardEditor._keywordsCacheKey(this._config);
+        if (!Array.isArray(raw)) {
+            cache.delete(cacheKey);
+            return;
+        }
+        const referenceLang = cache.has(cacheKey) ? cache.get(cacheKey) : oldLang;
+        if (!referenceLang || referenceLang === lang)
+            return;
+        const oldDefaults = WashingMachineCardEditor._runningStatesForLang(referenceLang);
+        const newDefaults = WashingMachineCardEditor._runningStatesForLang(lang);
+        const customExtras = raw.filter((word) => !oldDefaults.includes(word));
+        const merged = Array.from(new Set([...newDefaults, ...customExtras]));
+        const sameAsNewDefault = merged.length === newDefaults.length &&
+            newDefaults.every((word) => merged.includes(word));
+        this._commit(field, sameAsNewDefault ? undefined : merged);
+        cache.set(cacheKey, lang);
+    }
+
+    _renderKeywordChips(field, els, words) {
+        const defaults = WashingMachineCardEditor._defaultRunningStates(this._config, this._hass);
+        const sorted = [...words].sort((a, b) => a.localeCompare(b, undefined, {
+                sensitivity: "base"
+            }));
+        els.chipsRow.innerHTML = "";
+        sorted.forEach((word) => {
+            const chip = document.createElement("span");
+            chip.className = "wm-chip" + (defaults.includes(word) ? " wm-chip--default" : "");
+            const text = document.createElement("span");
+            text.textContent = word;
+            chip.appendChild(text);
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "wm-chip-remove";
+            removeBtn.setAttribute("aria-label", `Remove ${word}`);
+            removeBtn.textContent = "×";
+            removeBtn.addEventListener("click", () => this._removeKeyword(field, word));
+            chip.appendChild(removeBtn);
+            els.chipsRow.appendChild(chip);
+        });
+    }
+
+    _currentKeywords(field) {
+        const raw = this._config[field.key];
+        return Array.isArray(raw)
+             ? [...raw]
+             : WashingMachineCardEditor._defaultRunningStates(this._config, this._hass);
+    }
+
+    _addKeyword(field, value) {
+        const word = String(value ?? "").trim();
+        if (!word)
+            return;
+        const current = this._currentKeywords(field);
+        if (current.includes(word))
+            return;
+        this._applyKeywords(field, [...current, word]);
+    }
+
+    _removeKeyword(field, word) {
+        const current = this._currentKeywords(field);
+        this._applyKeywords(field, current.filter((w) => w !== word));
+    }
+
+    _applyKeywords(field, words) {
+        const defaults = WashingMachineCardEditor._defaultRunningStates(this._config, this._hass);
+        const sameAsDefault = words.length === defaults.length &&
+            defaults.every((word) => words.includes(word));
+        const isDefault = words.length === 0 || sameAsDefault;
+        const lang = WashingMachineCardEditor._resolveLanguage(this._config, this._hass);
+        const cache = WashingMachineCardEditor._keywordsLangCache;
+        const cacheKey = WashingMachineCardEditor._keywordsCacheKey(this._config);
+        if (isDefault)
+            cache.delete(cacheKey);
+        else
+            cache.set(cacheKey, lang);
+        this._commit(field, isDefault ? undefined : words);
+        this._renderKeywordChips(field, this._fieldEls[field.key], words.length === 0 ? defaults : words);
     }
 
     _nativeValueChanged(field, rawValue) {
@@ -5345,8 +5967,13 @@ name: Washing machine
 status_entity: binary_sensor.washing_in_progress
 plug_entity: switch.washing_machine_plug
 notify_entity: automation.washing_finished
+image_tap_action:                           # optional: what tapping the illustration does
+  action: navigate
+  navigation_path: /lovelace/laundry
 power_entity: sensor.washing_machine_power
+remaining_entity: sensor.washing_machine_remaining_time  # optional: minutes, end timestamp, or H:MM:SS
 power_threshold: 10
+standby_threshold: 1                        # optional: no cycle but power above this (W) shows STANDBY
 power_max: 2500
 last_wash_entity: input_datetime.wm_last_start
 duration_entity: input_number.wm_last_duration
@@ -5354,9 +5981,10 @@ duration_format: minutes                    # minutes | hhmm (e.g. "1h05" once i
 energy_entity: input_number.wm_last_energy
 cost_entity: input_number.wm_last_cost
 currency: "€"
-language: auto                              # auto | en | ru | de | fr (auto = match Home Assistant's language)
+language: auto                              # auto | en | ru | de | fr | nl | pt | el (auto = match Home Assistant's language)
 theme: auto                                 # auto | light | dark | ha (ha = native Home Assistant colours)
 hide_status_panel: false                    # true hides the status panel while idle
+show_raw_status: false                      # true shows the raw value of the status entity in the card's status panel (hidden in the editor when status_entity is an input_boolean)
 confirm_plug_off: true                      # true displays a confirmation popup before turning off the `plug_entity`.
 
 # Other appliances — same config, one line changed:

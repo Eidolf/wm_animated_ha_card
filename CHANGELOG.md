@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Keep the original running animations intact while updating Home Connect door
+  visuals and i-Dos levels independently. Unknown door and fill states are not
+  displayed as closed or empty.
+
 ## [2.0.0] — 2026-09-18
 
 ### Added
@@ -22,9 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   all option changes go through dedicated `_hc*` methods with remote-control
   guard-rails and localized error feedback.
 
-- **Animated door** — the washer door swings open (CSS 3D rotation with drum
-  interior visible) and the dishwasher door folds down. Both are driven by a
-  `door_entity` binary sensor.
+- **Door visualization** — the washer and dishwasher show an open door and
+  interior when their Home Connect `door_entity` reports an open door.
 
 - **Connectivity indicator** — a coloured dot in the card header reflects the
   `connectivity_entity` state. Green pulses gently; red is solid offline.
@@ -68,6 +73,126 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - All existing v1.x standard-mode configurations continue to work without
   modification. `mode: standard` (the default) takes the identical code path
   as before.
+## [1.5.0] — 2026-10-27
+
+### Added
+- **`remaining_entity`** — optional generic remaining-time input for the ring and
+  appliance display. Accepts numeric minutes, common Home Assistant duration
+  units (milliseconds to days), an end timestamp, a time-only `input_datetime`
+  (the next occurrence of that time), or `H:MM:SS` / `H:MM`. The ring label
+  reads *Remaining* in every language. If the entity is unavailable or cannot
+  be parsed, the card falls back to its existing elapsed-time behaviour. The card
+  does not calculate predictions itself; any integration or helper can provide
+  the value.
+  Contributed by [@Xavi2503](https://github.com/Xavi2503) (#35); requested in #22 and #28.
+- **Greek** — the card's seventh UI language, covering every label, all five
+  appliance types, the standby and remaining-time labels, and Greek entries in
+  `running_states` (with and without accents, since Home Assistant states are
+  matched case-insensitively and Greek capitals drop the accent). Requested by
+  [@nikoss123](https://github.com/nikoss123) (#32); corrections from native
+  speakers are welcome.
+- **`image_tap_action`** — choose what tapping the appliance illustration does,
+  with Home Assistant's standard card actions: open another dashboard
+  (`navigate`), a web page (`url`), a more-info dialog, or run an action. Handy for
+  jumping to an appliance's own dashboard or to the WashData panel. Configurable in
+  the visual editor with Home Assistant's own action picker. Not set by default,
+  so existing cards behave exactly as before. Requested by
+  [@Aaroneisele55](https://github.com/Aaroneisele55) (#26).
+- **`standby_threshold`** — a new **standby** state for appliances that are left
+  on after the cycle. With a `power_entity`, when no cycle is running but the
+  appliance still draws more than this many watts, the card shows *Standby*
+  instead of *Off* (and keeps the status panel visible even with
+  `hide_status_panel`). Opt-in: not set by default, so plugs that report a little
+  noise with the appliance off keep showing *Off*. Translated into every
+  UI language and available in the visual editor. Based on a patch by
+  [@entdgc](https://github.com/entdgc) (#29).
+- **Ko-fi link** — a *Sponsor* button on the repository page and a short
+  "Support the project" section at the end of every README, for anyone who'd
+  like to say thanks. The card itself is unchanged and stays free.
+
+## [1.4.0] — 2026-10-03
+
+### Added
+- **Dutch** — the card's fifth UI language, covering every label and all five
+  appliance types, plus Dutch entries in `running_states` and a full
+  [`README_NL.md`](README_NL.md). Contributed by
+  [@RienduPre](https://github.com/RienduPre) (#7, #21).
+- **`media/demo_nl.gif`** and **`media/themes_nl.jpg`**, so the Dutch README
+  shows the card in Dutch rather than borrowing the English screenshots.
+- **Portuguese** — the sixth UI language, covering every label and all five
+  appliance types, plus Portuguese entries in `running_states`. A `pt-BR`
+  Home Assistant profile gets Brazilian date formatting, a `pt-PT` one European.
+  Based on the translation by [@Pmoshbr](https://github.com/Pmoshbr) (#18), with
+  the strings added since then filled in and the idle label made gender-neutral
+  ("EM ESPERA" instead of "OCIOSA"), since the same badge is shown for
+  *o forno* and *o micro-ondas*. `media/demo_pt.gif` shows it.
+- **A paused cycle now says so.** With a `power_entity` configured the card
+  distinguishes three states instead of two: *running* (a cycle is under way and
+  the appliance is drawing power), *paused* (the cycle is under way but power has
+  dropped below `power_threshold` — a soak or a drain) and *off*. Previously a
+  soak was still reported as running. New `badge_paused` / `state_paused` /
+  `ring_paused` strings in all five languages; the elapsed-time ring keeps
+  counting through a pause, because the cycle has not ended.
+  Thanks to [@KroFR](https://github.com/KroFR) (#19).
+- **`show_raw_status`** — for a smart appliance, shows the state exactly as the
+  integration reports it ("Spin", "Rinse", "Finished") instead of the card's
+  translated label. Ignored for a `binary_sensor` or `input_boolean` status
+  entity, where the raw value would only ever be "on" or "off", and hidden in
+  the visual editor for them. Thanks to [@KroFR](https://github.com/KroFR) (#23).
+- **Numbers follow the Home Assistant number format.** `_fmtNum()` now reads
+  `hass.locale.number_format` — `comma_decimal`, `decimal_comma`, `space_comma`,
+  `none` and `system` — instead of a decimal separator hardcoded per language,
+  and applies a thousands separator. English now reads `1,234.5` where it read
+  `1234.5`. Thanks to [@KroFR](https://github.com/KroFR) (#19).
+- **`running_states` is editable from the visual editor** and each language now
+  carries its own keyword list, which is what the card falls back to. When you
+  switch the card's language, a custom list is migrated to the new language's
+  defaults while keeping the keywords you added yourself; the editor remembers
+  which language a list was saved in across page reloads, in the browser's local
+  storage. Thanks to [@KroFR](https://github.com/KroFR) (#19, #23).
+
+### Changed
+- **`power_entity` is no longer an independent "running" detector.** It used to
+  be able to report a cycle on its own, even while `status_entity` said nothing
+  was happening. It now refines what `status_entity` reports rather than
+  overriding it: the status entity decides whether a cycle is under way, and the
+  power sensor decides whether that cycle is running or paused. The option's
+  description has been reworded in all five READMEs.
+  Thanks to [@KroFR](https://github.com/KroFR) (#19).
+- **French: `badge_idle` was "EN PAUSE"**, which now belongs to the paused state.
+  Idle became "EN VEILLE" so the two states no longer read identically.
+- **Tapping the elapsed-time ring no longer opens anything.** It used to open the
+  more-info dialog of `last_wash_entity` — an `input_datetime`, whose dialog is an
+  editable date and time picker, so one stray tap on the largest element of the
+  card could change the recorded cycle start. The start time is still one tap
+  away in the START column. Thanks to [@KroFR](https://github.com/KroFR) (#25).
+- The READMEs no longer claim the card is "responsive via CSS container
+  queries". That stopped being true when the container queries were replaced by a
+  `ResizeObserver` (#14); the wording now just describes the behaviour.
+
+### Fixed
+- **A stray divider appeared in the "Last cycle" panel** whenever its first
+  column was hidden — for example without a `last_wash_entity`, which is common
+  for smart appliances. The divider used to be removed only from the first
+  column in the markup; now it is removed from the first *visible* one.
+  Thanks to [@KroFR](https://github.com/KroFR) (#25).
+- **Custom `running_states` were case-sensitive.** The entity state is lowercased
+  before it is compared, so an entry written with a capital letter — `"Spin"`,
+  `"Lavagem"` — could never match, and nothing said so. Matching is now
+  case-insensitive. Thanks to [@KroFR](https://github.com/KroFR) (#23).
+- **The ring label could lose its last pixel column** in the longest
+  translations. `.ring-label` was capped at `58px`; Dutch "VERSTREKEN" measures
+  59px. The cap is now `64px`, which clears every current label with room to
+  spare and changes nothing for the others.
+- **`drogen` was missing from `running_states`**, so a Dutch integration
+  reporting that state was not detected as running even though the card has a
+  dryer type. `spoelen` was also listed twice.
+- **`séchage` was missing from the French `running_states`** — the same gap,
+  present since French was added. The unaccented `sechage` is there too.
+- **`duration_format: hhmm` rendered "1h05 min"** — the value already carries its
+  own units, so the separate unit is now empty for that format.
+- **The German README described `duration_format` in Dutch.** It slipped in with
+  the 1.3.0 documentation and shipped that way; it is German now.
 
 ## [1.3.0] — 2026-09-12
 

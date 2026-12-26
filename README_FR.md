@@ -1,12 +1,12 @@
 # 🏠 Carte animée d'appareil électroménager pour Home Assistant
 
-[English](README.md) | [Русский](README_RU.md) | [Deutsch](README_DE.md) | **Français**
+[English](README.md) | [Русский](README_RU.md) | [Deutsch](README_DE.md) | **Français** | [Nederlands](README_NL.md)
 
 Une carte Lovelace inspirée d'Oikos qui transforme un lave-linge, sèche-linge, lave-vaisselle, four ou micro-ondes *ordinaire* branché sur une prise connectée en un joli widget animé — sans avoir besoin d'un appareil connecté.
 
 ![Démo](media/demo_fr.gif)
 
-<sub>La même carte dans d'autres langues d'interface : [English](media/demo_en.gif) · [Русский](media/demo_ru.gif) · [Deutsch](media/demo_de.gif)</sub>
+<sub>La même carte dans d'autres langues d'interface : [English](media/demo_en.gif) · [Русский](media/demo_ru.gif) · [Deutsch](media/demo_de.gif) · [Nederlands](media/demo_nl.gif) · [Português](media/demo_pt.gif)</sub>
 
 ## ✨ Fonctionnalités
 
@@ -16,9 +16,9 @@ Une carte Lovelace inspirée d'Oikos qui transforme un lave-linge, sèche-linge,
 - **État en direct** — un badge clignotant « EN MARCHE / INACTIF », un anneau avec le temps écoulé et une jauge de puissance qui choisit son unité toute seule (`1950 W` s'affiche `1,95 kW` ; avec un capteur de courant, le libellé devient « Courant instantané »).
 - **Résumé du dernier cycle** — heure de départ (« Aujourd'hui, 09:55 »), durée, énergie et coût ; chaque colonne ouvre la fenêtre more-info d'une simple pression.
 - **Actions rapides** — les boutons de l'en-tête commutent la prise connectée et l'automatisation de notification de fin, et ouvrent l'historique de puissance.
-- **Quatre langues** — français, anglais, russe et allemand d'origine. La langue suit votre profil Home Assistant, ou se force avec `language: fr | en | ru | de`.
+- **Sept langues** — français, anglais, russe, allemand, néerlandais, portugais et grec d'origine. La langue suit votre profil Home Assistant, ou se force avec `language: fr | en | ru | de | nl | pt | el`.
 - **Éditeur visuel** — la carte fournit un formulaire de configuration : elle se règle depuis l'interface, sans toucher au YAML.
-- **Aucune dépendance** — un seul fichier JavaScript natif avec Shadow DOM. Toutes les options d'entité sauf `status_entity` sont facultatives : les blocs sans entité sont simplement masqués. Responsive grâce aux CSS container queries.
+- **Aucune dépendance** — un seul fichier JavaScript natif avec Shadow DOM. Toutes les options d'entité sauf `status_entity` sont facultatives : les blocs sans entité sont simplement masqués. S'adapte à la largeur, de la colonne complète du tableau de bord à l'affichage étroit d'un téléphone.
 
 ## 🌗 Clair et sombre
 
@@ -38,7 +38,7 @@ Deux étapes : d'abord la carte elle-même, puis les entités qu'elle affiche.
 2. Ajoutez une ressource au tableau de bord (Paramètres → Tableaux de bord → Ressources, ou `lovelace: resources:` en mode YAML) :
 
    ```yaml
-   url: /local/washing-machine-card.js?v=5
+   url: /local/washing-machine-card.js?v=7
    type: module
    ```
 
@@ -102,18 +102,24 @@ name: Lave-linge
 status_entity: binary_sensor.washing_in_progress   # OBLIGATOIRE
 plug_entity: switch.washing_machine_plug           # bouton prise, appui = commuter
 notify_entity: automation.washing_finished         # bouton notification, appui = commuter
+image_tap_action:                                  # appui sur l'illustration (facultatif)
+  action: navigate
+  navigation_path: /lovelace/laundry
 power_entity: sensor.washing_machine_power         # jauge + détection de marche
+remaining_entity: sensor.washing_machine_remaining # facultatif : temps restant ou heure de fin
 power_threshold: 10                                # au-dessus, l'appareil est en marche
+standby_threshold: 1                               # facultatif : appareil allumé, sans cycle → EN VEILLE
 power_max: 2500                                    # maximum de la jauge
 last_wash_entity: input_datetime.wm_last_start     # horodatage du début de cycle
 duration_entity: input_number.wm_last_duration     # durée du cycle, en minutes
 energy_entity: input_number.wm_last_energy         # kWh par cycle
 cost_entity: input_number.wm_last_cost             # coût par cycle
 hide_status_panel: true                            # Masquer le panneau de statut uniquement lorsque l'appareil est inactif (défaut : false)
+show_raw_status: false                             # Afficher la valeur brute de l'entité de statut dans le panneau de status de la carte (défaut : false)
 duration_format: minutes                           # minutes / hhmm
 confirm_plug_off: true                             # affiche une popup de confirmation avant d'éteindre `plug_entity`
 currency: "€"
-language: fr                                       # auto / fr / en / ru / de (auto = langue de HA)
+language: fr                                       # auto / fr / en / ru / de / nl / pt / el (auto = langue de HA)
 theme: auto                                        # auto / light / dark / ha
 ```
 
@@ -124,19 +130,23 @@ theme: auto                                        # auto / light / dark / ha
 | `name` | non | localisé | Titre de la carte (le défaut dépend de `appliance_type`). |
 | `plug_entity` | non | — | Interrupteur de la prise connectée ; affiché comme bouton dans l'en-tête, l'appui le commute. |
 | `notify_entity` | non | — | Automatisation / switch / input_boolean de la notification « cycle terminé » ; l'appui la commute. |
-| `power_entity` | non | — | Capteur de puissance (W) ou de courant (A) : jauge rouge, affichage de la valeur et seconde détection de marche. |
-| `power_threshold` | non | `10` | Au-dessus de cette valeur, l'appareil est considéré en marche. |
+| `image_tap_action` | non | — | Ce que fait un appui sur l'illustration de l'appareil, avec les [actions](https://www.home-assistant.io/dashboards/actions/) standard de Home Assistant : `navigate`, `url`, `more-info`, `perform-action`, etc. Non défini : l'appui ne fait rien. |
+| `power_entity` | non | — | Capteur de puissance (W) ou de courant (A) : jauge rouge, affichage de la valeur, et il distingue un cycle en marche d'un cycle en pause — voir `power_threshold`. |
+| `remaining_entity` | non | — | Source du temps restant. Accepte un nombre de minutes, une durée dans les unités HA courantes (millisecondes comprises), un horodatage de fin, un `input_datetime` avec l'heure seule, ou `H:MM:SS` / `H:MM`. Pendant un cycle, une valeur valide remplace le temps écoulé dans l'anneau et sur l'afficheur de l'appareil ; si la valeur est indisponible ou illisible, le temps écoulé reste affiché. |
+| `power_threshold` | non | `10` | Avec un `power_entity`, un cycle en cours qui consomme moins que cette valeur s'affiche **en pause** plutôt qu'en marche. Sans ce capteur, la carte ne peut pas faire la différence et seul `status_entity` décide. |
+| `standby_threshold` | non | — | Avec un `power_entity` : quand aucun cycle n'est en cours mais que l'appareil consomme encore plus que cette valeur (W), la carte affiche **en veille** au lieu d'éteint — pratique quand la prise reste allumée et que l'appareil n'a pas été éteint après le cycle. Choisissez une valeur juste au-dessus de ce que la prise indique appareil éteint (souvent `0`–`1`). Non défini : pas d'état de veille. |
 | `power_max` | non | `2500` | Maximum de la jauge, dans l'unité de `power_entity`. |
 | `last_wash_entity` | non | — | `input_datetime` contenant le début du cycle ; sert aussi à calculer le temps écoulé. |
 | `duration_entity` | non | — | Durée du dernier cycle, en minutes. |
 | `energy_entity` | non | — | Énergie par cycle, en kWh. |
 | `cost_entity` | non | — | Coût par cycle. |
 | `currency` | non | `€` | Symbole monétaire de la colonne coût. |
-| `running_states` | non | on, washing, lavage, run, essorage, … | États de `status_entity` considérés comme « en marche » (les états français, anglais, russes et allemands sont reconnus). |
+| `running_states` | non | on, washing, lavage, run, essorage, … | États de `status_entity` considérés comme « en marche » (les états français, anglais, russes, allemands, néerlandais, portugais et grecs sont reconnus). |
 | `hide_status_panel` | non | false | Masquer le panneau de statut uniquement lorsque l'appareil est inactif. |
+| `show_raw_status` | non | false | Affiche la valeur brute de `status_entity` dans le panneau d’état de la carte. Cette option est utile lorsqu’un appareil connecté fournit directement son état. L’état doit toujours correspondre à l’une des valeurs définies dans `running_states`.|
 | `duration_format` | non | minutes | `minutes`, `hhmm`. Formate la durée du dernier cycle. Lorsque `duration_format` est défini sur `hhmm` et que la durée est égale ou supérieure à 60 minutes, la valeur est affichée au format HHhMM (par exemple, 1h05). |
 | `confirm_plug_off` | non | true | Affiche une popup de confirmation avant d'éteindre `plug_entity`. |
-| `language` | non | `auto` | `auto`, `fr`, `en`, `ru` ou `de`. |
+| `language` | non | `auto` | `auto`, `fr`, `en`, `ru`, `de`, `nl`, `pt` ou `el`. |
 | `theme` | non | `auto` | `auto`, `light` et `dark` utilisent le style propre de la carte. `ha` adopte à la place les couleurs de votre thème Home Assistant. |
 
 ## 🧺 Types d'appareils
@@ -144,12 +154,12 @@ theme: auto                                        # auto / light / dark / ha
 | `appliance_type` | Titre par défaut | Libellé en marche |
 |---|---|---|
 | `washer` | Lave-linge | Lavage en cours |
-| `dryer` (alias `tumbler`) | Sèche-linge | Séchage |
-| `dishwasher` | Lave-vaisselle | Lavage vaisselle |
-| `oven` | Four | Cuisson |
-| `microwave` | Micro-ondes | Chauffage |
+| `dryer` (alias `tumbler`) | Sèche-linge | Séchage en cours |
+| `dishwasher` | Lave-vaisselle | Lavage en cours |
+| `oven` | Four | Cuisson en cours |
+| `microwave` | Micro-ondes | Réchauffage en cours |
 
-Les titres et libellés sont traduits dans les quatre langues ; `name` remplace le titre.
+Les titres et libellés sont traduits dans les sept langues ; `name` remplace le titre.
 
 ## 🧠 Comment ça marche avec un appareil ordinaire
 
@@ -173,6 +183,7 @@ appliance_type: washer
 status_entity: sensor.washer_operation_state
 plug_entity: switch.washer_power
 running_states: [run]
+show_raw_status: true
 ```
 
 Pour un sèche-linge, un lave-vaisselle, un four ou un micro-ondes, la configuration est
@@ -187,6 +198,10 @@ carte n'a pas d'options dédiées, ainsi que des notes sur ce qui reste vide et 
 ## 📝 Journal des modifications
 
 L'historique des versions est dans [CHANGELOG.md](CHANGELOG.md).
+
+## ☕ Soutenir le projet
+
+La carte est gratuite et open source. Si elle rend votre maison un peu plus agréable et que vous souhaitez dire merci, vous pouvez [m'offrir un café sur Ko-fi](https://ko-fi.com/sionetta). Une étoile sur GitHub ou un mot à un autre utilisateur de Home Assistant aide tout autant.
 
 ## 📄 Licence
 
