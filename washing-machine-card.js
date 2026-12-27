@@ -1035,6 +1035,11 @@ class WashingMachineCard extends HTMLElement {
         return WashingMachineCard.normalizeType(this._config?.appliance_type);
     }
 
+    get _applianceStyle() {
+        const style = this._config?.appliance_style;
+        return ["siemens_white", "siemens_steel", "siemens_3d"].includes(style) ? style : "classic";
+    }
+
     get _t() {
         const S = WashingMachineCard.STRINGS;
         const cfg = this._config?.language;
@@ -2554,10 +2559,10 @@ class WashingMachineCard extends HTMLElement {
     _svgPerspectiveDefs(u) {
         return `
           <linearGradient id="${u}-door-metal" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#f8fbfd"/>
-            <stop offset=".38" stop-color="#c5d0da"/>
-            <stop offset=".7" stop-color="#899aab"/>
-            <stop offset="1" stop-color="#e4ebf0"/>
+            <stop offset="0" stop-color="var(--wm-door-metal-light, #f8fbfd)"/>
+            <stop offset=".38" stop-color="var(--wm-door-metal-mid, #c5d0da)"/>
+            <stop offset=".7" stop-color="var(--wm-door-metal-dark, #899aab)"/>
+            <stop offset="1" stop-color="var(--wm-door-metal-end, #e4ebf0)"/>
           </linearGradient>
           <linearGradient id="${u}-door-glass" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#7c9bb7"/>
@@ -2641,8 +2646,7 @@ class WashingMachineCard extends HTMLElement {
         const mode = this._getMode();
         const isHc = mode === "home_connect";
         const interactiveClass = isHc ? "hc-interactive" : "";
-        const applianceStyle = ["siemens_white", "siemens_steel", "siemens_3d"].includes(this._config?.appliance_style)
-            ? this._config.appliance_style : "classic";
+        const applianceStyle = this._applianceStyle;
         const t = this._t;
 
         return `
@@ -2662,7 +2666,7 @@ class WashingMachineCard extends HTMLElement {
             <stop offset="0" stop-color="#ffffff"/>
             <stop offset="1" stop-color="#d5dce5"/>
           </linearGradient>
-          ${applianceStyle === "siemens_3d" ? this._svgPerspectiveDefs(u) : ""}
+          ${this._svgPerspectiveDefs(u)}
         </defs>
         ${this._svgChassis(u, {
             topPanel: `
@@ -2694,13 +2698,8 @@ class WashingMachineCard extends HTMLElement {
           <circle cx="110" cy="128" r="53" fill="none" stroke="#2f80ed" stroke-width="5.5"
                   stroke-linecap="round" stroke-dasharray="104 62.5" opacity=".95"/>
         </g>
-        ${applianceStyle === "siemens_3d" ? this._svgPerspectiveTrim("washer") + this._svgPerspectiveDoor(u, "washer") : isHc ? `
-        <g class="hc-door-visual hc-washer-door" aria-hidden="true" pointer-events="none">
-          <path d="M110 81 A47 47 0 0 0 110 175 Z" fill="#c6d1dd" stroke="#aab8c8" stroke-width="2"/>
-          <path d="M110 90 A38 38 0 0 0 110 166 Z" fill="#60758d" opacity=".8"/>
-          <path d="M110 98 A30 30 0 0 0 110 158 Z" fill="#9eb0c2" opacity=".35"/>
-          <path d="M110 81v94" stroke="#dce5ee" stroke-width="2"/>
-        </g>` : ''}
+        ${applianceStyle === "siemens_3d" ? this._svgPerspectiveTrim("washer") : ""}
+        ${this._svgPerspectiveDoor(u, "washer")}
 
         ${isHc ? `
           <!-- Home Connect Interactive Overlays - Waschmaschine 3 Felder -->
@@ -2721,7 +2720,8 @@ class WashingMachineCard extends HTMLElement {
     }
 
     _svgDryer(u) {
-        const perspective = this._config?.appliance_style === "siemens_3d";
+        const applianceStyle = this._applianceStyle;
+        const perspective = applianceStyle === "siemens_3d";
         const top = `
       <rect x="42" y="20" width="34" height="13" rx="4" fill="#cfd7e0"/>
       <rect x="46" y="23" width="26" height="3.2" rx="1.4" fill="#9aa6b4"/>
@@ -2735,7 +2735,7 @@ class WashingMachineCard extends HTMLElement {
       <circle cx="176" cy="27" r="3.2" fill="#31415a"/>
       <rect x="175.1" y="18.5" width="1.8" height="6.5" rx=".9" fill="#31415a"/>`;
         return `
-      <svg class="machine${perspective ? " appliance-siemens_3d" : ""}" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
+      <svg class="machine${applianceStyle === "classic" ? "" : ` appliance-${applianceStyle}`}" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="${u}-body" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="var(--wm-machine-body-start, #ffffff)"/>
@@ -2755,7 +2755,7 @@ class WashingMachineCard extends HTMLElement {
             <stop offset="0" stop-color="#ffb347" stop-opacity=".55"/>
             <stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
           </radialGradient>
-          ${perspective ? this._svgPerspectiveDefs(u) : ""}
+          ${this._svgPerspectiveDefs(u)}
         </defs>
         ${this._svgChassis(u, {
             topPanel: top
@@ -2791,7 +2791,8 @@ class WashingMachineCard extends HTMLElement {
           <line x1="80" y1="202" x2="140" y2="202"/>
           <line x1="80" y1="206" x2="140" y2="206"/>
         </g>
-        ${perspective ? this._svgPerspectiveTrim("dryer") + this._svgPerspectiveDoor(u, "dryer") : ""}
+        ${perspective ? this._svgPerspectiveTrim("dryer") : ""}
+        ${this._svgPerspectiveDoor(u, "dryer")}
       </svg>`;
     }
 
@@ -2799,8 +2800,7 @@ class WashingMachineCard extends HTMLElement {
         const mode = this._getMode();
         const isHc = mode === "home_connect";
         const interactiveClass = isHc ? "hc-interactive" : "";
-        const applianceStyle = ["siemens_white", "siemens_steel", "siemens_3d"].includes(this._config?.appliance_style)
-            ? this._config.appliance_style : "classic";
+        const applianceStyle = this._applianceStyle;
         const t = this._t;
 
         const top = `
@@ -2833,7 +2833,7 @@ class WashingMachineCard extends HTMLElement {
             <stop offset=".45" stop-color="#7eb6ff" stop-opacity=".55"/>
             <stop offset="1" stop-color="#7eb6ff" stop-opacity=".15"/>
           </linearGradient>
-          ${applianceStyle === "siemens_3d" ? this._svgPerspectiveDefs(u) : ""}
+          ${this._svgPerspectiveDefs(u)}
           <clipPath id="${u}-clip">
             <rect x="56" y="60" width="108" height="120" rx="8"/>
           </clipPath>
@@ -2900,13 +2900,8 @@ class WashingMachineCard extends HTMLElement {
               stroke="#2f80ed" stroke-width="4" stroke-linecap="round"
               stroke-dasharray="90 70" opacity=".9"/>
         <rect x="78" y="188" width="64" height="7" rx="3.5" fill="#cfd7e0" stroke="#b4bec9" stroke-width="1"/>
-        ${applianceStyle === "siemens_3d" ? this._svgPerspectiveTrim("dishwasher") + this._svgPerspectiveDoor(u, "dishwasher") : isHc ? `
-        <g class="hc-door-visual hc-dishwasher-door" aria-hidden="true" pointer-events="none">
-          <path d="M56 120h108l8 68H48z" fill="#c7d2de" stroke="#a4b4c5" stroke-width="2"/>
-          <path d="M66 128h88l5 47H61z" fill="#e5ebf1" stroke="#b5c2cf" stroke-width="1.5"/>
-          <path d="M73 135h74" stroke="#aab9c8" stroke-width="2" stroke-linecap="round"/>
-          <path d="M48 188h124l-10 17H58z" fill="#d2dce6" stroke="#aab8c8" stroke-width="2"/>
-        </g>` : ''}
+        ${applianceStyle === "siemens_3d" ? this._svgPerspectiveTrim("dishwasher") : ""}
+        ${this._svgPerspectiveDoor(u, "dishwasher")}
 
         ${isHc ? `
           <!-- Home Connect Interactive Overlays - Geschirrspüler 2 Felder -->
@@ -2923,7 +2918,8 @@ class WashingMachineCard extends HTMLElement {
     }
 
     _svgOven(u) {
-        const perspective = this._config?.appliance_style === "siemens_3d";
+        const applianceStyle = this._applianceStyle;
+        const perspective = applianceStyle === "siemens_3d";
         const top = `
       <rect x="42" y="40" width="88" height="22" rx="8" fill="#0d1526"/>
       <text id="dispTime" x="78" y="55" text-anchor="middle"
@@ -2934,7 +2930,7 @@ class WashingMachineCard extends HTMLElement {
       <circle cx="172" cy="51" r="3.4" fill="#31415a"/>
       <rect x="171" y="41.5" width="2" height="7" rx="1" fill="#f0a04b"/>`;
         return `
-      <svg class="machine${perspective ? " appliance-siemens_3d" : ""}" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
+      <svg class="machine${applianceStyle === "classic" ? "" : ` appliance-${applianceStyle}`}" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="${u}-body" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="var(--wm-machine-body-start, #ffffff)"/>
@@ -2957,7 +2953,7 @@ class WashingMachineCard extends HTMLElement {
           <clipPath id="${u}-clip">
             <rect x="52" y="80" width="116" height="102" rx="8"/>
           </clipPath>
-          ${perspective ? this._svgPerspectiveDefs(u) : ""}
+          ${this._svgPerspectiveDefs(u)}
         </defs>
         <ellipse cx="110" cy="222" rx="76" ry="8" fill="#20304a" opacity=".16"/>
         <rect x="30" y="30" width="160" height="182" rx="18" fill="url(#${u}-body)"/>
@@ -3001,14 +2997,16 @@ class WashingMachineCard extends HTMLElement {
               stroke="#f0a04b" stroke-width="4" stroke-linecap="round"
               stroke-dasharray="90 70" opacity=".9"/>
         <rect x="78" y="188" width="64" height="8" rx="4" fill="#cfd7e0" stroke="#b4bec9" stroke-width="1"/>
-        ${perspective ? this._svgPerspectiveTrim("oven") + this._svgPerspectiveDoor(u, "oven") : ""}
+        ${perspective ? this._svgPerspectiveTrim("oven") : ""}
+        ${this._svgPerspectiveDoor(u, "oven")}
       </svg>`;
     }
 
     _svgMicrowave(u) {
-        const perspective = this._config?.appliance_style === "siemens_3d";
+        const applianceStyle = this._applianceStyle;
+        const perspective = applianceStyle === "siemens_3d";
         return `
-      <svg class="machine${perspective ? " appliance-siemens_3d" : ""}" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
+      <svg class="machine${applianceStyle === "classic" ? "" : ` appliance-${applianceStyle}`}" id="machine" viewBox="0 0 220 232" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="${u}-body" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="var(--wm-machine-body-start, #ffffff)"/>
@@ -3031,7 +3029,7 @@ class WashingMachineCard extends HTMLElement {
           <clipPath id="${u}-clip">
             <rect x="46" y="110" width="100" height="78" rx="8"/>
           </clipPath>
-          ${perspective ? this._svgPerspectiveDefs(u) : ""}
+          ${this._svgPerspectiveDefs(u)}
         </defs>
         <ellipse cx="110" cy="222" rx="76" ry="8" fill="#20304a" opacity=".16"/>
         <rect x="30" y="70" width="160" height="142" rx="16" fill="url(#${u}-body)"/>
@@ -3105,7 +3103,8 @@ class WashingMachineCard extends HTMLElement {
               stroke="#f0a04b" stroke-width="4" stroke-linecap="round"
               stroke-dasharray="70 55" opacity=".9"/>
         <rect x="42" y="130" width="6" height="36" rx="3" fill="#cfd7e0" stroke="#b4bec9" stroke-width="1"/>
-        ${perspective ? this._svgPerspectiveTrim("microwave") + this._svgPerspectiveDoor(u, "microwave") : ""}
+        ${perspective ? this._svgPerspectiveTrim("microwave") : ""}
+        ${this._svgPerspectiveDoor(u, "microwave")}
       </svg>`;
     }
 
@@ -3287,11 +3286,19 @@ class WashingMachineCard extends HTMLElement {
           --wm-machine-body-start: #ffffff;
           --wm-machine-body-middle: #f7f8f8;
           --wm-machine-body-end: #c9d2d7;
+          --wm-door-metal-light: #ffffff;
+          --wm-door-metal-mid: #e7ecef;
+          --wm-door-metal-dark: #aab8c2;
+          --wm-door-metal-end: #f3f6f7;
         }
         .appliance-siemens_steel {
           --wm-machine-body-start: #edf2f4;
           --wm-machine-body-middle: #b7c1c7;
           --wm-machine-body-end: #87959e;
+          --wm-door-metal-light: #eaf0f3;
+          --wm-door-metal-mid: #aab9c3;
+          --wm-door-metal-dark: #718493;
+          --wm-door-metal-end: #c4d0d7;
         }
         .appliance-siemens_3d {
           --wm-machine-body-start: #ffffff;
@@ -5561,7 +5568,7 @@ class WashingMachineCardEditor extends HTMLElement {
                         key: "door_entity",
                         kind: "entity",
                         title: "Door sensor (optional)",
-                        description: "Open/closed sensor for the 3D appliance illustration",
+                        description: "Open/closed sensor for the appliance illustration",
                         visibleWhen: (config) => (config?.mode || "standard") === "standard",
                         selector: {
                             entity: { domain: ["sensor", "binary_sensor"] }

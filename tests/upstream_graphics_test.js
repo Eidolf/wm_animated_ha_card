@@ -124,46 +124,50 @@ card._hass.states["sensor.power"].state = "0";
 assert.strictEqual(card._applianceState(), "off");
 
 for (const type of ["washer", "dryer", "dishwasher", "oven", "microwave"]) {
-    card.setConfig({
-        appliance_type: type,
-        appliance_style: "siemens_3d",
-        status_entity: "sensor.cycle",
-        door_entity: "binary_sensor.door",
-    });
-    card._hass = { states: {
-        "sensor.cycle": { state: "off" },
-        "binary_sensor.door": { state: "on" },
-    } };
-    const markup = card._machineSvg();
-    assert(markup.includes("appliance-siemens_3d"), `${type} has the perspective style`);
-    assert(markup.includes("hc-door-visual"), `${type} has an open-door illustration`);
-    card._el("hero").innerHTML = "existing animated SVG";
-    card._updateStandard();
-    assert(card._el("wrap").classList.contains("door-open"), `${type} opens in standard mode`);
-    card._hass.states["binary_sensor.door"].state = "unavailable";
-    card._updateStandard();
-    assert(!card._el("wrap").classList.contains("door-open"), `${type} hides an unknown door`);
-    assert.strictEqual(card._el("hero").innerHTML, "existing animated SVG");
-
-    card.setConfig({
-        mode: "home_connect",
-        appliance_type: type,
-        appliance_style: "siemens_3d",
-        home_connect: { [type]: {
-            operation_state_entity: "sensor.cycle",
+    for (const style of ["classic", "siemens_white", "siemens_steel", "siemens_3d"]) {
+        card.setConfig({
+            appliance_type: type,
+            appliance_style: style,
+            status_entity: "sensor.cycle",
             door_entity: "binary_sensor.door",
-        } },
-    });
-    card._hass.states["sensor.cycle"].state = "Ready";
-    card._hass.states["binary_sensor.door"].state = "open";
-    card._updateHomeConnect();
-    assert(card._el("wrap").classList.contains("door-open"), `${type} opens in Home Connect mode`);
-    card._hass.states["binary_sensor.door"].state = "locked";
-    card._updateHomeConnect();
-    assert(!card._el("wrap").classList.contains("door-open"), `${type} closes when locked`);
+        });
+        card._hass = { states: {
+            "sensor.cycle": { state: "off" },
+            "binary_sensor.door": { state: "on" },
+        } };
+        const markup = card._machineSvg();
+        if (style !== "classic") assert(markup.includes(`appliance-${style}`));
+        assert(markup.includes("hc-door-visual"), `${type}/${style} has an open-door illustration`);
+        assert(markup.includes("-door-metal"), `${type}/${style} has a shaded door`);
+        card._el("hero").innerHTML = "existing animated SVG";
+        card._updateStandard();
+        assert(card._el("wrap").classList.contains("door-open"), `${type} opens in standard mode`);
+        card._hass.states["binary_sensor.door"].state = "unavailable";
+        card._updateStandard();
+        assert(!card._el("wrap").classList.contains("door-open"), `${type} hides an unknown door`);
+        assert.strictEqual(card._el("hero").innerHTML, "existing animated SVG");
 
-    card.setConfig({ appliance_type: type, status_entity: "sensor.cycle" });
-    assert(!card._machineSvg().includes("hc-door-visual"), `${type} keeps the classic standard illustration`);
+        card.setConfig({
+            mode: "home_connect",
+            appliance_type: type,
+            appliance_style: style,
+            home_connect: { [type]: {
+                operation_state_entity: "sensor.cycle",
+                door_entity: "binary_sensor.door",
+            } },
+        });
+        card._hass.states["sensor.cycle"].state = "Ready";
+        card._hass.states["binary_sensor.door"].state = "open";
+        card._updateHomeConnect();
+        assert(card._el("wrap").classList.contains("door-open"), `${type} opens in Home Connect mode`);
+        card._hass.states["binary_sensor.door"].state = "locked";
+        card._updateHomeConnect();
+        assert(!card._el("wrap").classList.contains("door-open"), `${type} closes when locked`);
+
+        card.setConfig({ appliance_type: type, appliance_style: style, status_entity: "sensor.cycle" });
+        card._updateStandard();
+        assert(!card._el("wrap").classList.contains("door-open"), `${type}/${style} hides its door without a sensor`);
+    }
 }
 
 console.log("Upstream integration and Home Connect graphics tests passed.");

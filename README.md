@@ -27,6 +27,16 @@ An Oikos-inspired Lovelace card that turns a *dumb* washer, dryer, dishwasher, o
 
 `theme: auto` (the default) follows Home Assistant: switch your dashboard to a dark theme and the card follows on the next render. `theme: light` and `theme: dark` pin it regardless of the dashboard. `theme: ha` works differently: instead of the card's own palette it takes the colours of whichever Home Assistant theme is active, so the card blends into a custom theme.
 
+## 🖼️ 3D appliance gallery
+
+These are rendered card illustrations with `appliance_style: siemens_3d` and an open door:
+
+| Washer | Dryer | Dishwasher |
+|---|---|---|
+| ![Washer with open door](media/siemens-3d-washer.png) | ![Dryer with open door](media/siemens-3d-dryer.png) | ![Dishwasher with open door](media/siemens-3d-dishwasher.png) |
+| **Oven** | **Microwave** | |
+| ![Oven with open door](media/siemens-3d-oven.png) | ![Microwave with open door](media/siemens-3d-microwave.png) | |
+
 ## 📦 Installation
 
 Two steps: first the card itself, then the entities it displays.
@@ -101,7 +111,7 @@ type: custom:washing-machine-card
 appliance_type: washer                             # washer | dryer | dishwasher | oven | microwave
 name: Washing machine
 status_entity: binary_sensor.washing_in_progress   # REQUIRED
-door_entity: binary_sensor.washing_machine_door    # optional, for the 3D door illustration
+door_entity: binary_sensor.washing_machine_door    # optional, for the door illustration
 plug_entity: switch.washing_machine_plug           # plug button, tap = toggle
 notify_entity: automation.washing_finished         # notification button, tap = toggle
 image_tap_action:                                  # tap on the illustration (optional)
@@ -129,7 +139,7 @@ appliance_style: classic                           # classic / siemens_white / s
 | Option | Required | Default | Description |
 |---|---|---|---|
 | `status_entity` | **yes** | — | Entity whose state marks a running cycle. A template `binary_sensor` on the plug's power/current works great; textual states (`washing`, `spin`, …) are matched via `running_states`. |
-| `door_entity` | no | — | Door sensor for the `siemens_3d` illustration in standard mode. Accepts `open`/`closed`/`locked` or `on`/`off`. |
+| `door_entity` | no | — | Door sensor for the illustration in standard mode. Accepts `open`/`closed`/`locked` or `on`/`off`. |
 | `appliance_type` | no | `washer` | Visual + labels: `washer`, `dryer` (alias `tumbler`), `dishwasher`, `oven` or `microwave`. |
 | `name` | no | localized | Card title (defaults depend on `appliance_type`). |
 | `plug_entity` | no | — | Smart plug switch; shown as a header button, tap toggles it. |
@@ -152,7 +162,7 @@ appliance_style: classic                           # classic / siemens_white / s
 | `confirm_plug_off` | no | true | Displays a confirmation popup before turning off the `plug_entity`. |
 | `language` | no | `auto` | `auto`, `en`, `ru`, `de`, `fr`, `nl`, `pt` or `el`. |
 | `theme` | no | `auto` | `auto`, `light` and `dark` use the card's own styling. `ha` adopts your Home Assistant theme colors instead. |
-| `appliance_style` | no | `classic` | Illustration style: `classic`, `siemens_white`, `siemens_steel` (washer and dishwasher), or `siemens_3d` (all five appliances). Independent of the card `theme`. |
+| `appliance_style` | no | `classic` | Illustration style for all five appliances: `classic`, `siemens_white`, `siemens_steel`, or `siemens_3d`. Independent of the card `theme`. |
 
 ## 🧺 Appliance types
 

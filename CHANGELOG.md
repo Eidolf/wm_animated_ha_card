@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- Use perspective door illustrations across appliance styles and add a 3D
+  appliance gallery to the English and German READMEs.
 - Keep the program selector open after selecting a program; provide available
   pause, resume and confirmed stop controls, and an integration reload in options.
 - Add partial open-door illustrations and optional Siemens-inspired white and

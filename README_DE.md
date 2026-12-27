@@ -26,6 +26,16 @@ Eine Oikos-inspirierte Lovelace-Karte, die aus einer *nicht smarten* Waschmaschi
 
 `theme: auto` (Standard) folgt Home Assistant: Stellst du dein Dashboard auf ein dunkles Theme um, zieht die Karte beim nächsten Rendern nach. `light` und `dark` legen das Aussehen unabhängig vom Dashboard fest. `theme: ha` funktioniert anders: Statt der eigenen Palette übernimmt die Karte die Farben des aktiven Home-Assistant-Themes und fügt sich so in ein eigenes Theme ein.
 
+## 🖼️ 3D-Galerie
+
+Diese Kartenillustrationen zeigen `appliance_style: siemens_3d` mit geöffneter Tür:
+
+| Waschmaschine | Trockner | Geschirrspüler |
+|---|---|---|
+| ![Waschmaschine mit offener Tür](media/siemens-3d-washer.png) | ![Trockner mit offener Tür](media/siemens-3d-dryer.png) | ![Geschirrspüler mit offener Tür](media/siemens-3d-dishwasher.png) |
+| **Backofen** | **Mikrowelle** | |
+| ![Backofen mit offener Tür](media/siemens-3d-oven.png) | ![Mikrowelle mit offener Tür](media/siemens-3d-microwave.png) | |
+
 ## 📦 Installation
 
 Zwei Schritte: zuerst die Karte selbst, dann die Entitäten, die sie anzeigt.
@@ -100,7 +110,7 @@ type: custom:washing-machine-card
 appliance_type: washer                             # washer | dryer | dishwasher | oven | microwave
 name: Waschmaschine
 status_entity: binary_sensor.washing_in_progress   # PFLICHT
-door_entity: binary_sensor.washing_machine_door    # optional, für die 3D-Türdarstellung
+door_entity: binary_sensor.washing_machine_door    # optional, für die Türdarstellung
 plug_entity: switch.washing_machine_plug           # Steckdosen-Button, Tippen schaltet um
 notify_entity: automation.washing_finished         # Benachrichtigungs-Button, Tippen schaltet um
 image_tap_action:                                  # Tippen auf die Illustration (optional)
@@ -128,7 +138,7 @@ appliance_style: classic                           # classic / siemens_white / s
 | Option | Pflicht | Standard | Beschreibung |
 |---|---|---|---|
 | `status_entity` | **ja** | – | Entity, deren Zustand einen laufenden Durchgang kennzeichnet. Ein Template-`binary_sensor` auf Leistung oder Strom der Steckdose eignet sich am besten. Textzustände (`washing`, `schleudern`, …) werden über `running_states` erkannt. |
-| `door_entity` | nein | – | Türsensor für die `siemens_3d`-Darstellung im Standardmodus. Akzeptiert `open`/`closed`/`locked` oder `on`/`off`. |
+| `door_entity` | nein | – | Türsensor für die Gerätedarstellung im Standardmodus. Akzeptiert `open`/`closed`/`locked` oder `on`/`off`. |
 | `appliance_type` | nein | `washer` | Optik + Texte: `washer`, `dryer` (Alias `tumbler`), `dishwasher`, `oven` oder `microwave`. |
 | `name` | nein | übersetzt | Titel der Karte (Default hängt von `appliance_type` ab). |
 | `plug_entity` | nein | – | Schalter der Steckdose. Erscheint als Button in der Kopfzeile, Tippen schaltet um. |
@@ -151,7 +161,7 @@ appliance_style: classic                           # classic / siemens_white / s
 | `confirm_plug_off` | nein | true | Zeigt ein Bestätigungs-Popup an, bevor die `plug_entity` ausgeschaltet wird. |
 | `language` | nein | `auto` | `auto`, `de`, `en`, `ru`, `fr`, `nl`, `pt` oder `el`. |
 | `theme` | nein | `auto` | `auto`, `light` und `dark` verwenden das eigene Styling der Karte. `ha` übernimmt stattdessen die Farben deines Home Assistant-Themes. |
-| `appliance_style` | nein | `classic` | Geräteoptik: `classic`, `siemens_white`, `siemens_steel` (Waschmaschine und Geschirrspüler) oder `siemens_3d` (alle fünf Gerätetypen). Unabhängig vom Karten-Theme. |
+| `appliance_style` | nein | `classic` | Geräteoptik für alle fünf Gerätetypen: `classic`, `siemens_white`, `siemens_steel` oder `siemens_3d`. Unabhängig vom Karten-Theme. |
 
 ## 🧺 Gerätetypen
 
