@@ -4,9 +4,102 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## Unreleased
+
+- Use perspective door illustrations across appliance styles and add a 3D
+  appliance gallery to the English and German READMEs.
+- Keep the program selector open after selecting a program; provide available
+  pause, resume and confirmed stop controls, and an integration reload in options.
+- Add partial open-door illustrations and optional Siemens-inspired white and
+  stainless-steel appliance styles, without restarting running animations.
+- Add an optional perspective-inspired `siemens_3d` style for all five appliance
+  types, with door sensors also supported in standard mode.
+- Wrap long program names and split Home Connect identifiers into readable words.
+- Keep the original running animations intact while updating Home Connect door
+  visuals and i-Dos levels independently. Unknown door and fill states are not
+  displayed as closed or empty.
+
+## [2.0.0] — 2026-09-18
 
 ### Added
+
+- **Home Connect mode** — set `mode: home_connect` to connect the card natively to
+  Bosch, Siemens, Neff or Gaggenau appliances via the Home Connect integration.
+  A new `home_connect:` config block maps 40+ entity keys for both washer and
+  dishwasher. No helpers, no automations, no template sensors required.
+
+- **Program selector dialog** — tap the appliance SVG in HC mode to open a
+  grid of program icons. The selection immediately sends a
+  `select.select_option` service call (requires remote control to be active on
+  the appliance).
+
+- **Remote control infrastructure** — power on/off, start, pause, stop, and
+  all option changes go through dedicated `_hc*` methods with remote-control
+  guard-rails and localized error feedback.
+
+- **Door visualization** — the washer and dishwasher show an open door and
+  interior when their Home Connect `door_entity` reports an open door.
+
+- **Connectivity indicator** — a coloured dot in the card header reflects the
+  `connectivity_entity` state. Green pulses gently; red is solid offline.
+
+- **Active program panel** — shows the running program name (translated via
+  the locale's `programs` map) and a thin animated progress bar driven by
+  `progress_entity`.
+
+- **Feature chips** — compact chips appear in the status panel whenever a
+  feature is active: i-Dos 1/2 (with low-level warning), HygienePlus,
+  IntensiveZone, VarioSpeed+, Silence on Demand, BrilliantDry, salt low, rinse
+  aid low.
+
+- **Options dialog** — a ⚙ button in the header opens a sheet with
+  pill-selectors for temperature and spin speed (washer) and toggle switches
+  for all feature entities (washer + dishwasher).
+
+- **HC operation states** — maps all nine Home Connect states
+  (`Inactive`, `Ready`, `DelayedStart`, `Run`, `Pause`, `ActionRequired`,
+  `Finished`, `Error`, `Aborting`) to badge text, ring label and card
+  CSS class.
+
+- **Full localization of HC strings** — all new badge/state/ring/dialog strings
+  are translated into English, German, Russian and French. Program names for
+  19 washer and 12 dishwasher programs are also translated.
+
+- **`_translateProgram()` upgrade** — strips the Home Connect API prefix
+  (`LaundryCare.Washer.Program.Cotton` → `Cotton`), looks up the locale's
+  `programs` map, then falls back to CamelCase word-splitting.
+
+- **Example configs** — [`examples/hc_washer.yaml`](examples/hc_washer.yaml)
+  and [`examples/hc_dishwasher.yaml`](examples/hc_dishwasher.yaml) with every
+  supported key documented.
+
+### Changed
+
+- `README.md` updated with a full Home Connect mode section: minimal config
+  examples for washer and dishwasher, entity reference tables, UI overview,
+  and a migration guide from standard → home_connect mode.
+
+- All existing v1.x standard-mode configurations continue to work without
+  modification. `mode: standard` (the default) takes the identical code path
+  as before.
+## [1.5.0] — 2026-10-27
+
+### Added
+- **`remaining_entity`** — optional generic remaining-time input for the ring and
+  appliance display. Accepts numeric minutes, common Home Assistant duration
+  units (milliseconds to days), an end timestamp, a time-only `input_datetime`
+  (the next occurrence of that time), or `H:MM:SS` / `H:MM`. The ring label
+  reads *Remaining* in every language. If the entity is unavailable or cannot
+  be parsed, the card falls back to its existing elapsed-time behaviour. The card
+  does not calculate predictions itself; any integration or helper can provide
+  the value.
+  Contributed by [@Xavi2503](https://github.com/Xavi2503) (#35); requested in #22 and #28.
+- **Greek** — the card's seventh UI language, covering every label, all five
+  appliance types, the standby and remaining-time labels, and Greek entries in
+  `running_states` (with and without accents, since Home Assistant states are
+  matched case-insensitively and Greek capitals drop the accent). Requested by
+  [@nikoss123](https://github.com/nikoss123) (#32); corrections from native
+  speakers are welcome.
 - **`image_tap_action`** — choose what tapping the appliance illustration does,
   with Home Assistant's standard card actions: open another dashboard
   (`navigate`), a web page (`url`), a more-info dialog, or run an action. Handy for
@@ -19,9 +112,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   appliance still draws more than this many watts, the card shows *Standby*
   instead of *Off* (and keeps the status panel visible even with
   `hide_status_panel`). Opt-in: not set by default, so plugs that report a little
-  noise with the appliance off keep showing *Off*. Translated into all six
-  languages and available in the visual editor. Based on a patch by
+  noise with the appliance off keep showing *Off*. Translated into every
+  UI language and available in the visual editor. Based on a patch by
   [@entdgc](https://github.com/entdgc) (#29).
+- **Ko-fi link** — a *Sponsor* button on the repository page and a short
+  "Support the project" section at the end of every README, for anyone who'd
+  like to say thanks. The card itself is unchanged and stays free.
 
 ## [1.4.0] — 2026-10-03
 
@@ -108,6 +204,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   the 1.3.0 documentation and shipped that way; it is German now.
 
 ## [1.3.0] — 2026-09-12
+
 
 ### Added
 - **Native Home Assistant theme** — the new `theme: ha` drops the card's own

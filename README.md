@@ -2,7 +2,7 @@
 
 **English** | [Русский](README_RU.md) | [Deutsch](README_DE.md) | [Français](README_FR.md) | [Nederlands](README_NL.md)
 
-An Oikos-inspired Lovelace card that turns a *dumb* washer, dryer, dishwasher, oven or microwave on a smart plug into a beautiful, animated dashboard widget — no smart appliance required.
+An Oikos-inspired Lovelace card that turns a *dumb* washer, dryer, dishwasher, oven or microwave on a smart plug into a beautiful, animated dashboard widget — or connects natively to a **Home Connect** smart appliance (Bosch, Siemens, Neff, Gaggenau) for program selection, remote control and live status.
 
 ![Demo](media/demo_en.gif)
 
@@ -12,19 +12,30 @@ An Oikos-inspired Lovelace card that turns a *dumb* washer, dryer, dishwasher, o
 
 - **Five appliances, one card** — `washer`, `dryer`, `dishwasher`, `oven` and `microwave`, each with its own illustration, icon and wording. Switch with a single line: `appliance_type: dryer`.
 - **Animated while running** — laundry tumbles behind the glass, dishwasher jets sweep, the oven glows, the microwave turntable turns. All animation is pure CSS/SVG, no external assets, and it respects `prefers-reduced-motion`.
+- **🏠 Home Connect mode** — set `mode: home_connect` for native integration with Bosch/Siemens/Neff/Gaggenau appliances: program selector, remote start/pause/stop, door visualization, connectivity indicator, feature chips (i-Dos, HygienePlus, etc.) and options dialog.
 - **Light and dark themes** — the card follows your Home Assistant theme automatically, or you can pin it with `theme: light | dark`. A fourth value, `theme: ha`, drops the card's own palette and uses the colours of your active Home Assistant theme.
 - **Live status** — a pulsing "RUNNING / IDLE" badge, an elapsed-time ring and a power gauge with automatic unit handling (`1950 W` is shown as `1.95 kW`; an ampere sensor is labelled "Current draw" automatically).
 - **Last cycle summary** — start time ("Today, 09:55"), duration, energy and cost, each column tappable for more-info.
 - **Quick actions** — header buttons toggle the smart plug and the finish-notification automation, and open the power history.
-- **Six languages** — English, Russian, German, French, Dutch and Portuguese labels out of the box. The language follows your Home Assistant profile, or set `language: en | ru | de | fr | nl | pt` explicitly.
+- **Seven languages** — English, Russian, German, French, Dutch, Portuguese and Greek labels out of the box. The language follows your Home Assistant profile, or set `language: en | ru | de | fr | nl | pt | el` explicitly.
 - **Visual editor** — the card ships a config form, so it can be set up from the UI without touching YAML.
-- **Zero dependencies** — a single vanilla-JS file with Shadow DOM. Every entity option except `status_entity` is optional: blocks without an entity are simply hidden. Responsive from a full-width dashboard column down to a narrow phone layout.
+- **Zero dependencies** — a single vanilla-JS file with Shadow DOM. Every entity option except `status_entity` (standard mode) is optional: blocks without an entity are simply hidden. Responsive from a full-width dashboard column down to a narrow phone layout.
 
 ## 🌗 Light and dark
 
 ![Light and dark theme](media/themes_en.jpg)
 
 `theme: auto` (the default) follows Home Assistant: switch your dashboard to a dark theme and the card follows on the next render. `theme: light` and `theme: dark` pin it regardless of the dashboard. `theme: ha` works differently: instead of the card's own palette it takes the colours of whichever Home Assistant theme is active, so the card blends into a custom theme.
+
+## 🖼️ 3D appliance gallery
+
+These are rendered card illustrations with `appliance_style: siemens_3d` and an open door:
+
+| Washer | Dryer | Dishwasher |
+|---|---|---|
+| ![Washer with open door](media/siemens-3d-washer.png) | ![Dryer with open door](media/siemens-3d-dryer.png) | ![Dishwasher with open door](media/siemens-3d-dishwasher.png) |
+| **Oven** | **Microwave** | |
+| ![Oven with open door](media/siemens-3d-oven.png) | ![Microwave with open door](media/siemens-3d-microwave.png) | |
 
 ## 📦 Installation
 
@@ -38,7 +49,7 @@ Two steps: first the card itself, then the entities it displays.
 2. Add a dashboard resource (Settings → Dashboards → Resources, or `lovelace: resources:` in YAML mode):
 
    ```yaml
-   url: /local/washing-machine-card.js?v=6
+   url: /local/washing-machine-card.js?v=7
    type: module
    ```
 
@@ -100,12 +111,14 @@ type: custom:washing-machine-card
 appliance_type: washer                             # washer | dryer | dishwasher | oven | microwave
 name: Washing machine
 status_entity: binary_sensor.washing_in_progress   # REQUIRED
+door_entity: binary_sensor.washing_machine_door    # optional, for the door illustration
 plug_entity: switch.washing_machine_plug           # plug button, tap = toggle
 notify_entity: automation.washing_finished         # notification button, tap = toggle
 image_tap_action:                                  # tap on the illustration (optional)
   action: navigate
   navigation_path: /lovelace/laundry
 power_entity: sensor.washing_machine_power         # gauge + running detection
+remaining_entity: sensor.washing_machine_remaining # optional: remaining time or end time
 power_threshold: 10                                # running above this value
 standby_threshold: 1                               # optional: appliance left on, no cycle → STANDBY
 power_max: 2500                                    # gauge maximum
@@ -118,19 +131,22 @@ show_raw_status: false                             # Shows the raw value of the 
 duration_format: minutes                           # minutes / hhmm
 confirm_plug_off: true                             # displays a confirmation popup before turning off the `plug_entity`
 currency: "€"
-language: en                                       # auto / en / ru / de / fr / nl / pt (auto = follow Home Assistant)
+language: en                                       # auto / en / ru / de / fr / nl / pt / el (auto = follow Home Assistant)
 theme: auto                                        # auto / light / dark / ha
+appliance_style: classic                           # classic / siemens_white / siemens_steel / siemens_3d
 ```
 
 | Option | Required | Default | Description |
 |---|---|---|---|
 | `status_entity` | **yes** | — | Entity whose state marks a running cycle. A template `binary_sensor` on the plug's power/current works great; textual states (`washing`, `spin`, …) are matched via `running_states`. |
+| `door_entity` | no | — | Door sensor for the illustration in standard mode. Accepts `open`/`closed`/`locked` or `on`/`off`. |
 | `appliance_type` | no | `washer` | Visual + labels: `washer`, `dryer` (alias `tumbler`), `dishwasher`, `oven` or `microwave`. |
 | `name` | no | localized | Card title (defaults depend on `appliance_type`). |
 | `plug_entity` | no | — | Smart plug switch; shown as a header button, tap toggles it. |
 | `notify_entity` | no | — | Automation/switch/input_boolean for the "cycle finished" notification; tap toggles it. |
 | `image_tap_action` | no | — | What tapping the appliance illustration does, using Home Assistant's standard [actions](https://www.home-assistant.io/dashboards/actions/): `navigate`, `url`, `more-info`, `perform-action` and so on. Not set: tapping the illustration does nothing. |
 | `power_entity` | no | — | Power (W) or current (A) sensor: red gauge, value display, and it tells a running cycle from a paused one — see `power_threshold`. |
+| `remaining_entity` | no | — | Optional remaining-time source. Accepts numeric minutes, common duration units (including milliseconds), an end timestamp, time-only `input_datetime`, or `H:MM:SS` / `H:MM`. While a cycle is active, a valid value replaces elapsed time in the ring and appliance display. Invalid/unavailable values fall back to elapsed time. |
 | `power_threshold` | no | `10` | With a `power_entity`, a cycle that is under way but drawing less than this shows as **paused** rather than running. Without one the card cannot tell the two apart, and `status_entity` alone decides. |
 | `standby_threshold` | no | — | With a `power_entity`: when no cycle is running but the appliance still draws more than this (W), the card shows **standby** instead of off — handy when the plug stays on and the machine has not been switched off after the cycle. Set it just above what your plug reports with the appliance off (often `0`–`1`). Not set: no standby state. |
 | `power_max` | no | `2500` | Gauge maximum, in `power_entity` units. |
@@ -139,13 +155,14 @@ theme: auto                                        # auto / light / dark / ha
 | `energy_entity` | no | — | Energy per cycle, kWh. |
 | `cost_entity` | no | — | Cost per cycle. |
 | `currency` | no | `€` | Currency symbol for the cost column. |
-| `running_states` | no | on, washing, run, spin, rinse, … | States of `status_entity` treated as "running" (English, Russian, German, French, Dutch and Portuguese states are recognised). |
+| `running_states` | no | on, washing, run, spin, rinse, … | States of `status_entity` treated as "running" (English, Russian, German, French, Dutch, Portuguese and Greek states are recognised). |
 | `hide_status_panel` | no | false | Hide status panel only when idle. |
 | `show_raw_status` | no | false | Displays the raw value of `status_entity` in the card's status panel. This is useful when a smart appliance sends its state directly. The state must still match `running_states`.|
 | `duration_format` | no | minutes | `minutes`, `hhmm`. Formats the last cycle duration. When `duration_format` is set to `hhmm` and the duration is 60 minutes or longer, the value is displayed in HHhMM format (for example, 1h05). |
 | `confirm_plug_off` | no | true | Displays a confirmation popup before turning off the `plug_entity`. |
-| `language` | no | `auto` | `auto`, `en`, `ru`, `de`, `fr`, `nl` or `pt`. |
+| `language` | no | `auto` | `auto`, `en`, `ru`, `de`, `fr`, `nl`, `pt` or `el`. |
 | `theme` | no | `auto` | `auto`, `light` and `dark` use the card's own styling. `ha` adopts your Home Assistant theme colors instead. |
+| `appliance_style` | no | `classic` | Illustration style for all five appliances: `classic`, `siemens_white`, `siemens_steel`, or `siemens_3d`. Independent of the card `theme`. |
 
 ## 🧺 Appliance types
 
@@ -157,7 +174,176 @@ theme: auto                                        # auto / light / dark / ha
 | `oven` | Oven | Baking |
 | `microwave` | Microwave | Heating |
 
-Titles and labels are translated into all six languages; `name` overrides the title.
+Titles and labels are translated into all seven languages; `name` overrides the title.
+
+## 🔌 Standard mode — dumb appliance on a smart plug
+
+If your appliance has no Wi-Fi, everything is derived from a smart plug with power monitoring:
+
+- a template `binary_sensor` (power above a threshold, with `delay_off` of a few minutes) drives the status;
+- a small automation stores the cycle start into `input_datetime`, and on finish writes duration, energy and cost into `input_number` helpers the card shows as the "Last cycle" panel.
+
+The ready-made package that creates all of this is installed in step 2 above.
+
+## 🏠 Home Connect mode
+
+Set `mode: home_connect` to connect the card natively to a **Bosch, Siemens, Neff or Gaggenau** appliance via the [Home Connect integration](https://www.home-assistant.io/integrations/home_connect/).
+
+No helpers, no automations, no template sensors. Point each entity key at the corresponding entity from the integration and the card handles the rest.
+
+### Minimal washer config
+
+```yaml
+type: custom:washing-machine-card
+mode: home_connect
+appliance_type: washer
+home_connect:
+  washer:
+    operation_state_entity: sensor.washer_operation_state
+    active_program_entity: select.washer_active_program
+    progress_entity: sensor.washer_program_progress
+    remaining_time_entity: sensor.washer_remaining_program_time
+    connectivity_entity: binary_sensor.washer_connectivity
+    door_entity: sensor.washer_door
+    power_entity: switch.washer_power
+    remote_start_entity: binary_sensor.washer_remote_start
+    remote_control_entity: binary_sensor.washer_remote_control
+    program_selector_entity: select.washer_selected_program
+    pause_entity: button.washer_pause_program
+    resume_entity: button.washer_resume_program
+    stop_entity: button.washer_stop_program
+    temperature_entity: select.washer_temperature
+    spin_speed_entity: select.washer_spin_speed
+    child_lock_entity: switch.washer_child_lock
+```
+
+### Minimal dishwasher config
+
+```yaml
+type: custom:washing-machine-card
+mode: home_connect
+appliance_type: dishwasher
+home_connect:
+  dishwasher:
+    operation_state_entity: sensor.dishwasher_operation_state
+    active_program_entity: select.dishwasher_active_program
+    progress_entity: sensor.dishwasher_program_progress
+    connectivity_entity: binary_sensor.dishwasher_connectivity
+    door_entity: sensor.dishwasher_door
+    power_entity: switch.dishwasher_power
+    remote_start_entity: binary_sensor.dishwasher_remote_start
+    remote_control_entity: binary_sensor.dishwasher_remote_control
+    program_selector_entity: select.dishwasher_selected_program
+    stop_entity: button.dishwasher_stop_program
+    hygiene_plus_entity: switch.dishwasher_hygiene_plus
+    intensive_zone_entity: switch.dishwasher_intensive_zone
+    variospeed_plus_entity: switch.dishwasher_variospeed_plus
+    salt_low_entity: binary_sensor.dishwasher_salt_nearly_empty
+    rinseaid_low_entity: binary_sensor.dishwasher_rinse_aid_nearly_empty
+```
+
+### HC entity reference — washer
+
+| Key | Entity type | Purpose |
+|---|---|---|
+| `operation_state_entity` | `sensor` | Core state: `Inactive` `Ready` `DelayedStart` `Run` `Pause` `Finished` `Error` |
+| `active_program_entity` | `sensor` | Currently running program |
+| `selected_program_entity` | `sensor` | Program selected but not yet started |
+| `progress_entity` | `sensor` | Completion percentage 0–100 |
+| `remaining_time_entity` | `sensor` | Time remaining (ISO 8601 or seconds) |
+| `end_time_entity` | `sensor` | Estimated finish datetime |
+| `connectivity_entity` | `binary_sensor` | Online/offline indicator in header |
+| `door_entity` | `sensor` or `binary_sensor` | Shows the door and drum interior when open; accepts `open`, `closed`, `locked`, `on` and `off` |
+| `power_entity` | `switch` | Appliance on/off; header button |
+| `remote_start_entity` | `binary_sensor` | Remote start permission |
+| `remote_control_entity` | `binary_sensor` | Remote control permission |
+| `program_selector_entity` | `select` | Opens program selector dialog |
+| `start_entity` | `switch` | Start program |
+| `pause_entity` | `button` or `switch` | Pause program, if supported |
+| `resume_entity` | `button` or `switch` | Resume a paused program, if supported |
+| `stop_entity` | `button` | Stop/abort program |
+| `temperature_entity` | `select` | Washing temperature option |
+| `spin_speed_entity` | `select` | Spin speed option |
+| `child_lock_entity` | `switch` | Child lock toggle |
+| `idos1_active_entity` | `binary_sensor` | i-Dos 1 active indicator |
+| `idos1_level_entity` | `sensor` | i-Dos 1 fill percentage in the appliance illustration |
+| `idos1_low_entity` | `binary_sensor` | i-Dos 1 low level warning |
+| `idos2_active_entity` | `binary_sensor` | i-Dos 2 active indicator |
+| `idos2_level_entity` | `sensor` | i-Dos 2 fill percentage in the appliance illustration |
+| `idos2_low_entity` | `binary_sensor` | i-Dos 2 low level warning |
+
+### HC entity reference — dishwasher
+
+| Key | Entity type | Purpose |
+|---|---|---|
+| `operation_state_entity` | `sensor` | Core state (same values as washer) |
+| `active_program_entity` | `sensor` | Currently running program |
+| `selected_program_entity` | `sensor` | Program selected but not yet started |
+| `progress_entity` | `sensor` | Completion percentage 0–100 |
+| `remaining_time_entity` | `sensor` | Time remaining |
+| `end_time_entity` | `sensor` | Estimated finish datetime |
+| `connectivity_entity` | `binary_sensor` | Online/offline indicator |
+| `door_entity` | `sensor` or `binary_sensor` | Shows the open door and interior |
+| `power_entity` | `switch` | Appliance on/off |
+| `remote_start_entity` | `binary_sensor` | Remote start permission |
+| `remote_control_entity` | `binary_sensor` | Remote control permission |
+| `program_selector_entity` | `select` | Opens program selector dialog |
+| `start_entity` | `switch` | Start program |
+| `pause_entity` | `button` or `switch` | Pause program, if supported |
+| `resume_entity` | `button` or `switch` | Resume a paused program, if supported |
+| `stop_entity` | `button` | Stop/abort program |
+| `child_lock_entity` | `switch` | Child lock toggle |
+| `hygiene_plus_entity` | `switch` | HygienePlus feature chip + toggle |
+| `intensive_zone_entity` | `switch` | IntensiveZone feature chip + toggle |
+| `variospeed_plus_entity` | `switch` | VarioSpeed Plus feature chip + toggle |
+| `silence_on_demand_entity` | `switch` | Silence on Demand feature chip + toggle |
+| `brilliant_dry_entity` | `switch` | BrilliantDry feature chip + toggle |
+| `salt_low_entity` | `binary_sensor` | Salt low warning chip |
+| `rinseaid_low_entity` | `binary_sensor` | Rinse aid low warning chip |
+
+### HC mode UI overview
+
+| Area | What appears |
+|---|---|
+| **Header** | Connectivity dot, Options (⚙) button, Power button |
+| **Hero** | SVG with door-state visualization and optional SVG controls |
+| **Status panel** | State text, active program name, progress bar, feature chips |
+| **Dialog** | Program selector grid or Options sheet (temperature, spin, feature toggles) |
+
+The program dialog remains open after selection; its Start button starts the chosen program through `active_program_entity` (a `select`) or a configured `start_entity`. Configure `program_selector_entity` with the **selected** program select, not the active program select: selecting the latter starts the appliance immediately. Pause, resume and stop controls appear only when their entities are available; stopping requires confirmation and aborts the program.
+
+Long program names wrap in the status display and program list. Home Connect identifiers are split at underscores and CamelCase boundaries.
+
+The options dialog contains **Reload Home Connect**. It reloads the integration entry associated with the configured appliance, requires Home Assistant administrator permissions and can temporarily make all appliances on that integration unavailable. Reloading does not guarantee that the cloud will immediately report a changed remote-start state.
+
+Door and i-Dos changes update independently of the running illustration, so they do not restart its animation. When the door is open and the appliance is not running, the door partly covers the illustration. Unavailable door states are not shown as closed, and unavailable i-Dos levels are shown as `—`. Home Connect-specific labels fall back to English in Dutch, Portuguese and Greek.
+
+Select `appliance_style: siemens_3d` for the perspective illustrations. In standard mode, configure the optional top-level `door_entity`; in Home Connect mode, use the device's discovered door sensor or `home_connect.<appliance_type>.door_entity`. Doors are hidden while the appliance is running. The 3D style is a simplified SVG interpretation, not a photorealistic image.
+
+### Migration — standard → home_connect
+
+Your existing standard-mode config continues to work unchanged. To upgrade:
+
+1. Add `mode: home_connect` at the top level.
+2. Add a `home_connect:` block under your `appliance_type`.
+3. Remove `status_entity` (it is no longer required).
+4. Optionally keep `power_entity`, `energy_entity`, `cost_entity`, `currency` — they still work alongside HC entities.
+
+Full examples: [`examples/hc_washer.yaml`](examples/hc_washer.yaml) · [`examples/hc_dishwasher.yaml`](examples/hc_dishwasher.yaml)
+
+> **Note:** Home Connect appliances drop to `unavailable` when powered off at the mains or when they lose Wi-Fi. This is expected — all entities return once the appliance is powered on again.
+
+## 🧺 Appliance types
+
+| `appliance_type` | Default title | Running label |
+|---|---|---|
+| `washer` | Washing machine | Washing |
+| `dryer` (alias `tumbler`) | Dryer | Drying |
+| `dishwasher` | Dishwasher | Washing dishes |
+| `oven` | Oven | Baking |
+| `microwave` | Microwave | Heating |
+
+Titles and labels are translated into all seven languages; `name` overrides the title.
 
 ## 🧠 How it works with a dumb appliance
 
@@ -201,4 +387,4 @@ The card is free and open source. If it makes your home a little nicer and you w
 
 ## 📄 License
 
-[MIT](LICENSE) © 2026 [sionetta](https://github.com/sionetta)
+[MIT](LICENSE) © 2026 [Eidolf](https://github.com/Eidolf)
